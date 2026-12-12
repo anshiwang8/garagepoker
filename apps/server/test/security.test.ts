@@ -102,3 +102,24 @@ describe("rate limit on POST /api/tables", () => {
 		expect(clientKey(null)).toBe("unknown");
 	});
 });
+
+describe("table lookup", () => {
+	const lookup = (id: string, headers: Record<string, string> = { Origin: ORIGIN }) =>
+		SELF.fetch(`https://gp.test/api/tables/${id}`, { headers });
+
+	it("says whether a table exists, so a dead link isn't mistaken for a network problem", async () => {
+		const res = await create({ "Content-Type": "application/json", Origin: ORIGIN, "CF-Connecting-IP": freshIp() });
+		const { tableId } = (await res.json()) as { tableId: string };
+		const found = await lookup(tableId);
+		expect(found.status).toBe(200);
+		expect(await found.json()).toEqual({ exists: true });
+		const missing = await lookup("ZZZZZZZZZZ");
+		expect(missing.status).toBe(404);
+		expect(await missing.json()).toEqual({ exists: false });
+	});
+
+	it("only answers allowed origins, and only well-formed ids", async () => {
+		expect((await lookup("ZZZZZZZZZZ", { Origin: "https://evil.example" })).status).toBe(403);
+		expect((await lookup("short")).status).toBe(404);
+	});
+});

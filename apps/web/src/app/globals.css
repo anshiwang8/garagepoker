@@ -1,77 +1,152 @@
 @import "tailwindcss";
 
+/*
+ * GaragePoker design system: "Club Room".
+ * A private card room after dark: graphite walls, a walnut-railed table in
+ * muted forest cloth, ivory card stock, oxblood and a little brass. Tokens are
+ * documented in docs/redesign/05-design-system.md; change them here, not in
+ * components.
+ */
+
 /* Landscape layout once the screen is clearly wider than tall (SPEC §7). */
 @custom-variant wide (@media (min-aspect-ratio: 5/4));
 
 @theme {
-  --color-ink: #0b1210;
-  --color-panel: #141d1a;
-  --color-panel-2: #1c2824;
-  --color-line: #2a3934;
-  --color-text: #e8efe9;
-  --color-muted: #93a59c;
-  --color-felt: #155c3e;
-  --color-felt-dark: #0c3a27;
-  --color-rail: #3b2a1c;
-  --color-gold: #e9b949;
-  --color-gold-dark: #b8892a;
-  --color-ok: #46a758;
+  /* ── Primitives ─────────────────────────────────────────────── */
+  /* Graphite, warm-leaning: the room and its surfaces, darkest first. */
+  --color-graphite-950: #0c0d0c;
+  --color-graphite-900: #121413;
+  --color-graphite-850: #171a18;
+  --color-graphite-800: #1d201e;
+  --color-graphite-700: #272b28;
+  --color-graphite-600: #343935;
+  --color-graphite-500: #4a504b;
+  /* Ivory: text, card stock and the primary control. */
+  --color-ivory-50: #fbf8f1;
+  --color-ivory-100: #f3eee2;
+  --color-ivory-200: #e6dfcf;
+  --color-ivory-400: #b9b1a0;
+  --color-ivory-500: #9a9384;
+  --color-ivory-600: #7a7468;
+  /* Brass: used sparingly, for the owner, the dealer and winners. */
+  --color-brass-300: #dcc48f;
+  --color-brass-400: #c9ab6c;
+  --color-brass-600: #8c7449;
+  /* Oxblood: folds, danger, card backs. */
+  --color-oxblood-300: #f09a95;
+  --color-oxblood-400: #e0716b;
+  --color-oxblood-600: #9e2f35;
+  --color-oxblood-700: #7c232a;
+  /* Sage: positive results and "go". */
+  --color-sage-300: #a9d4b3;
+  --color-sage-500: #5f9e72;
+  --color-sage-700: #2f6a44;
 
-  /* Actions (SPEC §7): green for Raise/Check/Call, red for Fold and errors. */
-  --color-act: #22c55e;
-  --color-act-text: #4ade80;
-  --color-act-ink: #052e16;
-  --color-act-press: #16a34a;
-  --color-danger: #ef4444;
-  --color-danger-text: #f87171;
-  /* Filled badges with white text (bomb pot, all in, reconnecting): 4.8:1. */
-  --color-alert: #dc2626;
+  /* ── Semantic: surfaces ──────────────────────────────────────── */
+  --color-ink: var(--color-graphite-950);
+  --color-panel: var(--color-graphite-850);
+  --color-panel-2: var(--color-graphite-800);
+  --color-raised: var(--color-graphite-700);
+  --color-line: #2c302d;
+  --color-line-strong: #3d423e;
+  --color-text: var(--color-ivory-100);
+  --color-muted: var(--color-ivory-500);
+  --color-faint: var(--color-ivory-600);
+
+  /* The one interactive accent: ivory (filled primary buttons, focus, selection). */
+  --color-accent: var(--color-ivory-100);
+  --color-accent-deep: var(--color-ivory-200);
+  --color-on-accent: var(--color-graphite-950);
+  --color-brass: var(--color-brass-400);
+  --color-brass-soft: var(--color-brass-300);
+
+  --color-ok: var(--color-sage-500);
+  --color-felt: #1f3a2d;
+  --color-felt-dark: #142a20;
+  --color-rail: #2e1f15;
+
+  /* Actions (SPEC §7): Raise and Check/Call go, Fold stops. */
+  --color-act: var(--color-sage-500);
+  --color-act-text: var(--color-sage-300);
+  --color-act-ink: #0b1a10;
+  --color-act-press: var(--color-sage-700);
+  --color-danger: var(--color-oxblood-600);
+  --color-danger-text: var(--color-oxblood-400);
+  /* Filled badges with white text (bomb pot, all in, reconnecting): 4.5:1 or better. */
+  --color-alert: var(--color-oxblood-600);
   /* Red and green text on the light (active) name plate. */
-  --color-alert-deep: #b91c1c;
-  --color-ok-deep: #15803d;
+  --color-alert-deep: #9b2227;
+  --color-ok-deep: #22603a;
 
-  /* Table chrome: neutral greys for name plates, pills and the log. */
-  --color-chrome: #1c1c1c;
-  --color-chrome-2: #232323;
-  --color-chrome-3: #2b2b2b;
-  --color-chrome-4: #52525b;
-  --color-paper: #e5e7eb;
-  --color-on-light: #141414;
+  /* Table chrome: name plates, pills, the log. */
+  --color-chrome: var(--color-graphite-900);
+  --color-chrome-2: var(--color-graphite-800);
+  --color-chrome-3: #1a1d1b;
+  --color-chrome-4: var(--color-graphite-500);
+  --color-paper: var(--color-ivory-200);
+  --color-on-light: #15130f;
 
-  /* Hand-strength tags by tier (SPEC §7), all 4.5:1 or better with white text. */
-  --color-tier-1: #475569;
-  --color-tier-2: #0f766e;
-  --color-tier-3: #7c3aed;
-  --color-tier-4: #dc2626;
+  /* Hand-strength tags by tier (SPEC §7), 4.5:1 or better with ivory text. */
+  --color-tier-1: var(--color-graphite-600);
+  --color-tier-2: var(--color-sage-700);
+  --color-tier-3: #6f5a33;
+  --color-tier-4: var(--color-oxblood-600);
 
-  /* Timers: the bar runs green, yellow, red; purple in the time bank. */
-  --color-timer-ok: #22c55e;
-  --color-timer-warn: #eab308;
-  --color-timer-low: #ef4444;
-  --color-bank: #a855f7;
-  --color-bank-deep: #7e22ce;
+  /* Timers: plenty, getting short, nearly out; time bank. */
+  /* (Drawn on the active plate, which is ivory: dark enough to read on it.) */
+  --color-timer-ok: var(--color-sage-700);
+  --color-timer-warn: #a8781f;
+  --color-timer-low: #9b2227;
+  --color-bank: #6f5a33;
+  --color-bank-deep: #6f5a33;
 
-  /* On the felt: bet chips, the pot pill, felt-coloured text. */
-  --color-chip: #d9f99d;
-  --color-chip-ink: #1a2e05;
-  --color-pot: #0f3f28;
-  --color-pot-line: #3f9d6c;
-  --color-felt-text: #bbf7d0;
-  --color-felt-muted: #86c9a3;
-  --color-winner: #facc15;
+  /* On the felt. */
+  --color-chip: var(--color-ivory-100);
+  --color-chip-ink: var(--color-on-light);
+  --color-pot: rgb(8 18 13 / 0.55);
+  --color-pot-line: rgb(236 228 210 / 0.16);
+  --color-felt-text: #d6e3d9;
+  --color-felt-muted: #93ab9b;
+  --color-winner: var(--color-brass-300);
 
   /* Suits on dark buttons (show cards). */
-  --color-spade-light: #f4f4f5;
-  --color-heart-light: #f87171;
-  --color-diamond-light: #60a5fa;
-  --color-club-light: #4ade80;
-  /* Four-colour deck: easy to tell suits apart on a phone. */
-  --color-spade: #1b1f24;
-  --color-heart: #d8323c;
-  --color-diamond: #2466d1;
-  --color-club: #20874a;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-spade-light: #f1ede4;
+  --color-heart-light: #ee8a86;
+  --color-diamond-light: #8fb2ef;
+  --color-club-light: #8ccf9f;
+  /* Suits on card stock. Four colours by default: easy to tell apart on a phone. */
+  --color-spade: #17181a;
+  --color-heart: #b3242e;
+  --color-diamond: #1f54b5;
+  --color-club: #23714a;
+
+  /* ── Type ────────────────────────────────────────────────────── */
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif), ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* ── Shape ───────────────────────────────────────────────────── */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* ── Motion ──────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-card: cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+:root {
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  /* Elevation: one soft key light from above. */
+  --shadow-1: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 16px -4px rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.35);
+  --shadow-3: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -12px rgb(0 0 0 / 0.7), 0 8px 16px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
 }
 
 html,
@@ -79,7 +154,9 @@ body {
   background: var(--color-ink);
   color: var(--color-text);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01" 0;
   -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
 }
 
 /* Numbers line up and don't jitter as they change. */
@@ -87,102 +164,129 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* The display face: the wordmark, the pot, big amounts and card ranks. */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
 .safe-bottom {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 input[type="range"] {
-  accent-color: var(--color-gold);
+  accent-color: var(--color-accent);
 }
 
-/* Table page (SPEC §7): top icon bar, felt, bottom action zone, filling the screen. */
+::selection {
+  background: rgb(236 228 210 / 0.25);
+}
+
+/* Table page (SPEC §7): top bar, felt, bottom action zone, filling the screen. */
 .table-page {
   height: 100vh;
 }
 
-/* The room the table stands in: a lamp-lit pool on a dark floor. */
+/*
+ * The room: graphite, with one warm pool of light over the table. A fine
+ * grain keeps large dark areas from banding.
+ */
 .table-room {
-  background: radial-gradient(ellipse 80% 70% at 50% 45%, #1b2622 0%, #0e1513 55%, #070b0a 100%);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 46%, rgb(214 196 160 / 0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, #161917 0%, #0e100f 60%, #090a09 100%);
+}
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+/* Under the content (z-index -1 in its own stacking context), so it never tints cards or text. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /*
- * The table (Felt.tsx): a padded black leather rail with stitching, a thin
- * wood trim where it meets the cloth, and felt with a woven texture lit from
- * above. The rail element sets --rail (thickness), --trim and --radius.
+ * The table (Felt.tsx): a slim oiled-walnut rail with a brass inlay where it
+ * meets the cloth, and muted forest cloth lit from above. The rail element
+ * sets --rail (thickness), --trim and --radius.
  */
 .table-rail {
-  /* Keep the felt's z-index (over the trim) inside the table. */
   isolation: isolate;
   background:
-    radial-gradient(ellipse 70% 40% at 50% 0%, rgb(255 255 255 / 0.1), transparent 70%),
-    linear-gradient(180deg, #34302d 0%, #1c1917 38%, #0d0b0a 100%);
+    linear-gradient(180deg, rgb(255 236 210 / 0.14) 0%, transparent 18%, transparent 82%, rgb(0 0 0 / 0.35) 100%),
+    repeating-linear-gradient(92deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 7px, rgb(255 220 180 / 0.025) 7px 9px, transparent 9px 15px),
+    linear-gradient(160deg, #4a3121 0%, #36231a 30%, #2a1b13 60%, #3a2619 100%);
   box-shadow:
-    0 28px 60px -12px rgb(0 0 0 / 0.8),
-    0 10px 22px rgb(0 0 0 / 0.5),
-    inset 0 2px 1px rgb(255 255 255 / 0.13),
-    inset 0 -4px 8px rgb(0 0 0 / 0.65);
+    0 40px 80px -24px rgb(0 0 0 / 0.85),
+    0 14px 28px -8px rgb(0 0 0 / 0.6),
+    inset 0 1px 0 rgb(255 228 196 / 0.18),
+    inset 0 -2px 4px rgb(0 0 0 / 0.5);
 }
-/* Stitching round the middle of the padding. */
-.table-rail::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--rail) * 0.4);
-  border: 1px dashed rgb(255 255 255 / 0.13);
-  border-radius: calc(var(--radius) - var(--rail) * 0.4);
-  pointer-events: none;
-}
-/* Wood trim, showing as a ring just outside the felt. */
+/* Brass inlay: a hairline ring just outside the cloth. */
 .table-rail::after {
   content: "";
   position: absolute;
   inset: calc(var(--rail) - var(--trim));
   border-radius: calc(var(--radius) - var(--rail) + var(--trim));
-  background: linear-gradient(135deg, #7a4a24 0%, #9a6334 25%, #5c3518 50%, #8a5a2e 75%, #5a3417 100%);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+  background: linear-gradient(180deg, #b39a68 0%, #7b6542 50%, #9c8456 100%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
   pointer-events: none;
+  opacity: 0.8;
 }
 .table-felt {
   z-index: 1;
   background-color: var(--felt-base);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse 60% 55% at 50% 42%, rgb(255 255 255 / 0.09) 0%, transparent 70%),
-    radial-gradient(ellipse at 50% 50%, var(--felt-hi) 0%, var(--felt-mid) 55%, var(--felt-lo) 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 55% 50% at 50% 44%, rgb(255 244 220 / 0.07) 0%, transparent 72%),
+    radial-gradient(ellipse at 50% 50%, var(--felt-hi) 0%, var(--felt-mid) 58%, var(--felt-lo) 100%);
   box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.55),
-    inset 0 8px 18px rgb(0 0 0 / 0.5),
-    inset 0 0 70px rgb(0 0 0 / 0.45);
+    inset 0 0 0 1px rgb(0 0 0 / 0.5),
+    inset 0 10px 24px rgb(0 0 0 / 0.45),
+    inset 0 0 90px rgb(0 0 0 / 0.4);
 }
-/* The betting line, a faint racetrack printed on the cloth. */
+/* The betting line: a faint racetrack printed on the cloth. */
 .table-bet-line {
   position: absolute;
-  border: 1.5px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(236 228 210 / 0.07);
   pointer-events: none;
 }
 
-/* Card stock: a touch off-white, lit from the top left, with a close and a soft shadow. */
+/* Card stock: warm ivory, a whisper of light from the top left. */
 .card-face {
-  background: linear-gradient(160deg, #ffffff 0%, #f7f5ef 55%, #ebe7dc 100%);
+  background: linear-gradient(165deg, #fdfbf6 0%, #f6f1e6 60%, #ece5d6 100%);
 }
 .card-face,
 .card-back {
   box-shadow:
-    0 1px 1px rgb(0 0 0 / 0.3),
-    0 3px 8px rgb(0 0 0 / 0.38),
-    inset 0 0 0 1px rgb(0 0 0 / 0.1);
+    0 0.5px 0 rgb(255 255 255 / 0.6) inset,
+    0 0 0 0.5px rgb(40 30 15 / 0.28),
+    0 1px 1px rgb(0 0 0 / 0.28),
+    0 4px 10px -2px rgb(0 0 0 / 0.42);
+}
+.card-back {
+  background: linear-gradient(150deg, var(--back-1) 0%, var(--back-2) 55%, var(--back-3) 100%);
 }
 
 /*
- * Dealing: hole cards fly from the middle of the felt to each seat in turn
- * (CardFan sets --deal-dx/--deal-dy and the delay); board cards slide and
- * flip onto the felt.
+ * Dealing: hole cards travel from the middle of the felt to each seat in
+ * turn (CardFan sets --deal-dx/--deal-dy and the delay); board cards turn
+ * over in place. Short, one-way, no bounce.
  */
 @keyframes deal-in {
   from {
-    transform: translate(var(--deal-dx), var(--deal-dy)) scale(0.5) rotate(-35deg);
+    transform: translate(var(--deal-dx), var(--deal-dy)) scale(0.6) rotate(-18deg);
     opacity: 0;
   }
-  20% {
+  25% {
     opacity: 1;
   }
   to {
@@ -191,14 +295,14 @@ input[type="range"] {
   }
 }
 .deal-in {
-  animation: deal-in 420ms cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+  animation: deal-in 380ms var(--ease-card) backwards;
 }
 @keyframes board-in {
   from {
-    transform: perspective(600px) translateX(-40%) rotateY(90deg);
+    transform: perspective(700px) translateY(-6%) rotateY(80deg);
     opacity: 0;
   }
-  40% {
+  45% {
     opacity: 1;
   }
   to {
@@ -207,77 +311,132 @@ input[type="range"] {
   }
 }
 .board-in {
-  animation: board-in 360ms ease-out backwards;
+  animation: board-in 340ms var(--ease-card) backwards;
 }
-@media (prefers-reduced-motion: reduce) {
-  .deal-in,
-  .board-in {
-    animation: none;
+/* A bet moving onto the felt, or the pot updating. */
+@keyframes settle {
+  from {
+    transform: translateY(3px) scale(0.96);
+    opacity: 0;
   }
-  /* Everything else too: no slides or fades, just the end state. */
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.settle-in {
+  animation: settle 220ms var(--ease-out) backwards;
+}
+/* Fades for status pills, toasts and panels. */
+@keyframes fade-up {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.fade-up {
+  animation: fade-up 220ms var(--ease-out) backwards;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+.sheet-in {
+  animation: sheet-up 260ms var(--ease-out) backwards;
+}
+.scrim-in {
+  animation: scrim-in 200ms ease-out backwards;
+}
+/* The active seat's ring breathes once when the turn arrives, then holds still. */
+@keyframes turn-arrive {
+  from {
+    box-shadow: 0 0 0 0 rgb(243 238 226 / 0.55), var(--shadow-2);
+  }
+  to {
+    box-shadow: 0 0 0 10px rgb(243 238 226 / 0), var(--shadow-2);
+  }
+}
+.turn-arrive {
+  animation: turn-arrive 700ms var(--ease-out) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-/* Keyboard focus: a gold ring on anything focusable (not on mouse or touch). */
+/* Keyboard focus: an ivory ring, clear on every surface (not on mouse or touch). */
 :focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-}
-
-/* GaragePoker's card back: deep red; the GP monogram is drawn over it (PlayingCard). */
-.card-back {
-  background: linear-gradient(150deg, var(--back-1) 0%, var(--back-2) 55%, var(--back-3) 100%);
 }
 
 /*
  * Per-browser preferences (lib/prefs.ts), set as data attributes on <html>.
- * GaragePoker-branded options only: felt colours, card backs, deck colours,
+ * GaragePoker-branded options only: cloth colours, card backs, deck colours,
  * larger card corners, reduced motion.
  */
 :root {
-  --felt-base: #16633d;
-  --felt-hi: #1e7d4d;
-  --felt-mid: #166239;
-  --felt-lo: #0c4027;
-  --back-1: #a3202f;
-  --back-2: #7a1422;
-  --back-3: #5e0f1a;
+  --felt-base: #1f3b2e;
+  --felt-hi: #29503d;
+  --felt-mid: #1f3c2f;
+  --felt-lo: #12261c;
+  --back-1: #7f2930;
+  --back-2: #651f25;
+  --back-3: #4c171c;
+  --back-line: rgb(232 210 160 / 0.34);
   --card-index-scale: 1;
 }
 [data-felt="blue"] {
-  --felt-base: #164a73;
-  --felt-hi: #1f5f91;
-  --felt-mid: #174c75;
-  --felt-lo: #0c2c47;
+  --felt-base: #1d3346;
+  --felt-hi: #284660;
+  --felt-mid: #1e3447;
+  --felt-lo: #111f2c;
 }
 [data-felt="burgundy"] {
-  --felt-base: #5e1f2b;
-  --felt-hi: #7a2b39;
-  --felt-mid: #60202c;
-  --felt-lo: #3a1018;
+  --felt-base: #42202a;
+  --felt-hi: #582c37;
+  --felt-mid: #43212a;
+  --felt-lo: #29131a;
 }
 [data-felt="charcoal"] {
-  --felt-base: #2e3433;
-  --felt-hi: #3c4442;
-  --felt-mid: #2f3534;
-  --felt-lo: #1a1e1d;
+  --felt-base: #262a28;
+  --felt-hi: #333835;
+  --felt-mid: #272b29;
+  --felt-lo: #161918;
 }
 [data-back="navy"] {
-  --back-1: #23408a;
-  --back-2: #182d66;
-  --back-3: #101e47;
+  --back-1: #26395f;
+  --back-2: #1c2b4a;
+  --back-3: #131e35;
 }
 [data-back="black"] {
-  --back-1: #3a3a3a;
-  --back-2: #222222;
-  --back-3: #141414;
+  --back-1: #2c2e2d;
+  --back-2: #1e201f;
+  --back-3: #131514;
+  --back-line: rgb(232 222 200 / 0.26);
 }
 /* Classic two-colour deck: diamonds red, clubs black. */
 [data-deck="two"] {
@@ -287,73 +446,79 @@ input[type="range"] {
   --color-club-light: var(--color-spade-light);
 }
 [data-cards="large"] {
-  --card-index-scale: 1.2;
+  --card-index-scale: 1.18;
 }
 [data-motion="reduced"] *,
 [data-motion="reduced"] *::before,
 [data-motion="reduced"] *::after {
   animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
 
-/* A poker chip: red with the white edge spots of a real chip. */
-.poker-chip {
-  background:
-    radial-gradient(circle, #c62828 0 52%, transparent 53%),
-    repeating-conic-gradient(#f5f5f5 0 22.5deg, #c62828 22.5deg 45deg);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.5),
-    inset 0 0 0 1px rgb(0 0 0 / 0.25);
-}
-
-/* The dealer button: a thick white puck. */
+/* The dealer button: an ivory puck with a bevelled edge. */
 .dealer-button {
-  background: radial-gradient(circle at 40% 35%, #ffffff 0%, #ececec 60%, #d4d4d4 100%);
+  background: radial-gradient(circle at 42% 32%, #f3e3bc 0%, var(--color-brass-300) 50%, var(--color-brass-400) 100%);
   box-shadow:
-    0 2px 0 #a3a3a3,
-    0 4px 8px rgb(0 0 0 / 0.6);
+    inset 0 0 0 1px rgb(111 90 51 / 0.7),
+    0 1.5px 0 #6f5a33,
+    0 3px 8px rgb(0 0 0 / 0.55),
+    inset 0 0 0 1px rgb(0 0 0 / 0.08);
 }
 
-/* Winners of the last hand: a soft gold glow round the name plate. */
+/* Winners of the last hand: a brass hairline and a low warm glow. */
 .winner-glow {
-  box-shadow: 0 0 0 2px var(--color-winner), 0 0 20px 4px rgb(250 204 21 / 0.55);
+  box-shadow:
+    0 0 0 1.5px var(--color-winner),
+    0 0 24px 2px rgb(220 196 143 / 0.32),
+    var(--shadow-2);
 }
 
-/* The raise slider: a big gold thumb on a thin track. */
+/* The raise slider: an ivory thumb on a fine track that fills as it moves. */
 .bet-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 28px;
+  height: 32px;
   background: transparent;
+  cursor: pointer;
 }
 .bet-slider::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: #3a3a3a;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-ivory-200) 0 var(--fill, 0%), #3a3f3b var(--fill, 0%) 100%);
 }
 .bet-slider::-moz-range-track {
-  height: 6px;
-  border-radius: 3px;
-  background: #3a3a3a;
+  height: 4px;
+  border-radius: 2px;
+  background: #3a3f3b;
+}
+.bet-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-ivory-200);
 }
 .bet-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   margin-top: -11px;
   border-radius: 50%;
-  background: var(--color-gold);
-  border: 2px solid #fff3;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  background: radial-gradient(circle at 40% 35%, #fffdf7, #e3dccb);
+  border: 0;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 3px 8px rgb(0 0 0 / 0.55);
 }
 .bet-slider::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: var(--color-gold);
-  border: 2px solid #fff3;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  background: radial-gradient(circle at 40% 35%, #fffdf7, #e3dccb);
+  border: 0;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 3px 8px rgb(0 0 0 / 0.55);
 }
 
 .max-h-sheet {
@@ -368,6 +533,12 @@ input[type="range"] {
   .hotkey-hint {
     display: block;
   }
+}
+
+/* Thin, quiet scrollbars in panels. */
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3f3b transparent;
 }
 
 /*

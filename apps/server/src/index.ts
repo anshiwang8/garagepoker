@@ -71,6 +71,11 @@ export class TableRoom extends DurableObject<Env> {
 		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
 	}
 
+	/** RPC from the Worker: is this id a table? (Lets a page tell a dead link from a network problem.) */
+	async exists(): Promise<boolean> {
+		return this.data !== null;
+	}
+
 	/** RPC from the Worker. Returns false if this id is already a table. */
 	async create(id: string, ownerToken: string, settings: TableSettings): Promise<boolean> {
 		if (this.data) return false;
@@ -384,7 +389,7 @@ function corsHeaders(origin: string | null): Record<string, string> {
 	const headers: Record<string, string> = { Vary: "Origin" };
 	if (origin) {
 		headers["Access-Control-Allow-Origin"] = origin;
-		headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+		headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
 		headers["Access-Control-Allow-Headers"] = "Content-Type";
 		headers["Access-Control-Max-Age"] = "600";
 	}
@@ -399,6 +404,7 @@ function json(body: unknown, status: number, origin: string | null, extra: Recor
 }
 
 const WS_PATH = /^\/api\/tables\/([A-Za-z0-9]{10})\/ws$/;
+const INFO_PATH = /^\/api\/tables\/([A-Za-z0-9]{10})$/;
 
 export default {
 	async fetch(request, env): Promise<Response> {
@@ -448,6 +454,15 @@ export default {
 				}
 			}
 			return json({ error: "Could not create a table" }, 500, origin);
+		}
+
+		// Does a table exist? A WebSocket upgrade can't show its 404 to the page, so
+		// the table page asks here when it can't connect. Reveals nothing else.
+		const info = INFO_PATH.exec(url.pathname);
+		if (info && request.method === "GET") {
+			if (!origin) return json({ error: "Origin not allowed" }, 403, null);
+			const exists = await env.TABLE.getByName(info[1]!).exists();
+			return json({ exists }, exists ? 200 : 404, origin, { "Cache-Control": "no-store" });
 		}
 
 		const ws = WS_PATH.exec(url.pathname);

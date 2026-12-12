@@ -64,7 +64,7 @@ export function HowToPlayDialog({ view, onClose }: { view: TableView; onClose: (
     <Modal title="How to play" onClose={onClose} wide>
       <div className="flex flex-col gap-5 text-sm">
         <section>
-          <h3 className="mb-1 font-semibold text-gold">This table: {VARIANT_LABELS[v].name}</h3>
+          <h3 className="mb-1 font-semibold text-brass-soft">This table: {VARIANT_LABELS[v].name}</h3>
           <ul className="list-disc space-y-1 pl-5">
             {VARIANT_RULES[v].map((r) => (
               <li key={r}>{r}</li>
@@ -104,7 +104,7 @@ export function HowToPlayDialog({ view, onClose }: { view: TableView; onClose: (
             ))}
           </dl>
         </section>
-        <div className="rounded-xl border border-line bg-ink px-3">
+        <div className="rounded-[12px] bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] px-3">
           <Toggle
             label="Learn mode hints"
             checked={prefs.learn}
@@ -156,7 +156,7 @@ export function AppearanceDialog({ onClose }: { onClose: () => void }) {
       <div className="flex flex-col gap-5">
         <Swatches title="Felt" value={p.felt} options={FELTS} onPick={(felt) => setPrefs({ felt })} />
         <Swatches title="Card back" value={p.back} options={BACKS} onPick={(back) => setPrefs({ back })} />
-        <div className="flex flex-col divide-y divide-line rounded-xl border border-line bg-ink px-3">
+        <div className="flex flex-col divide-y divide-white/[.06] rounded-[12px] bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] px-3">
           <Toggle
             label="Four-colour deck"
             checked={p.deck === "four"}
@@ -196,7 +196,7 @@ function Swatches<T extends string>({
 }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">{title}</legend>
+      <legend className="mb-2.5 text-[13px] font-medium text-ivory-400">{title}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <button
@@ -204,7 +204,7 @@ function Swatches<T extends string>({
             type="button"
             aria-pressed={value === o.id}
             onClick={() => onPick(o.id)}
-            className={`flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm ${value === o.id ? "border-gold bg-gold/15 font-semibold" : "border-line bg-ink"}`}
+            className={`flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm transition-colors ${value === o.id ? "bg-ivory-100 font-semibold text-on-light" : "text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.1)] hover:bg-white/[.05]"}`}
           >
             <span aria-hidden className="h-5 w-5 rounded-full border border-white/30" style={{ background: o.color }} />
             {o.label}

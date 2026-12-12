@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /** Every dev preview: hero to act, raise panel, results, double board, Tic-Tac-Toe grids, spectators… */
-const STATES = "abcdefghijklmnopqrs".split("");
+const STATES = "abcdefghijklmnopqrst".split("");
 
 for (const id of STATES) {
   test(`table preview ${id}: drawn, no sideways scroll, nothing over the board, big action buttons`, async ({ page }) => {
@@ -42,6 +42,8 @@ test("raise panel: presets, steppers and Back work by touch", async ({ page }) =
 test("the sent state stops a second tap", async ({ page }) => {
   await page.goto("/dev/table-states?state=b");
   const call = page.getByRole("button", { name: /Call/ });
+  // Taps in the first moment after the buttons appear are ignored (misclick guard).
+  await page.waitForTimeout(400);
   await call.click();
   // The dev preview has no server, so the table never moves on: the buttons stay sent.
   await expect(call).toBeDisabled();

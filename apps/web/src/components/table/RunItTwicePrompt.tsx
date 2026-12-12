@@ -28,30 +28,30 @@ export function RunItTwicePrompt({ view, send, now }: { view: TableView; send: S
   };
 
   return (
-    <div role="alertdialog" aria-label="Run it twice?" className="rounded-xl border border-gold/60 bg-gold/10 px-3 py-2.5">
+    <div role="alertdialog" aria-label="Run it twice?" className="fade-up ml-auto w-full max-w-[34rem] rounded-[14px] bg-graphite-850 px-4 py-3 shadow-[inset_0_0_0_1px_rgb(201_171_108/.4),var(--shadow-2)]">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold">Run it twice?</span>
-        <span className="tabular text-sm text-gold" aria-label={`${seconds} seconds left`}>
+        <span className="font-display text-[18px] font-medium text-ivory-50">Run it twice?</span>
+        <span className="tabular text-sm font-semibold text-brass-soft" aria-label={`${seconds} seconds left`}>
           {seconds}s
         </span>
       </div>
-      <div className="mt-1 h-1 overflow-hidden rounded bg-black/40">
+      <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-white/10">
         <div
-          className="h-full bg-gold transition-[width] duration-200"
+          className="h-full rounded-full bg-brass transition-[width] duration-200 ease-linear"
           style={{ width: `${Math.min(100, (Math.max(0, offer.deadline - now) / 5000) * 100)}%` }}
         />
       </div>
       {mustAnswer ? (
         <div className="mt-2 flex gap-2">
-          <Button className="flex-1 py-2.5" disabled={sent} onClick={() => answer(false)}>
+          <Button className="min-h-12 flex-1 py-2.5" disabled={sent} onClick={() => answer(false)}>
             No, once
           </Button>
-          <Button variant="primary" className="flex-1 py-2.5" disabled={sent} onClick={() => answer(true)}>
+          <Button variant="primary" className="min-h-12 flex-1 py-2.5" disabled={sent} onClick={() => answer(true)}>
             Yes, twice
           </Button>
         </div>
       ) : (
-        <p className="mt-1.5 text-xs text-muted">
+        <p className="mt-2 text-xs text-ivory-500">
           Waiting for {waitingOn.join(", ")}. Any “no”, or no answer, runs it once.
         </p>
       )}

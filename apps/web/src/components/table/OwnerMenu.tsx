@@ -2,7 +2,7 @@
 
 import type { SeatView, TableView } from "@garagepoker/protocol";
 import { useState } from "react";
-import { chipsToInput, formatChips } from "@/lib/chips";
+import { formatChips } from "@/lib/chips";
 import { SettingsForm } from "../SettingsForm";
 import { Button, ChipInput, ConfirmButton, inputClass, Modal } from "../ui";
 import type { Send } from "@/lib/useTableSocket";
@@ -12,8 +12,8 @@ export type OwnerTab = "settings" | "players";
 export function OwnerMenu({ view, send, onClose, tab: initialTab }: { view: TableView; send: Send; onClose: () => void; tab: OwnerTab }) {
   const [tab, setTab] = useState<OwnerTab>(initialTab);
   return (
-    <Modal title="Owner menu" onClose={onClose} wide>
-      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-ink p-1" role="tablist">
+    <Modal title="Host tools" onClose={onClose} wide>
+      <div className="mb-5 grid grid-cols-2 gap-1 rounded-[12px] bg-graphite-950/70 p-1 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)]" role="tablist" aria-label="Host tools">
         {(["settings", "players"] as const).map((t) => (
           <button
             key={t}
@@ -21,9 +21,9 @@ export function OwnerMenu({ view, send, onClose, tab: initialTab }: { view: Tabl
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`rounded-lg py-2 text-sm ${tab === t ? "bg-panel-2 font-semibold" : "text-muted"}`}
+            className={`min-h-10 rounded-[9px] text-sm transition-colors ${tab === t ? "bg-ivory-100 font-semibold text-on-light" : "text-ivory-400 hover:text-ivory-100"}`}
           >
-            {t === "settings" ? "Table settings" : "Players"}
+            {t === "settings" ? "Table settings" : `Players${(view.requests?.length ?? 0) > 0 ? ` (${view.requests!.length} waiting)` : ""}`}
           </button>
         ))}
       </div>
@@ -38,7 +38,7 @@ function SettingsTab({ view, send }: { view: TableView; send: Send }) {
   return (
     <div className="flex flex-col gap-3">
       {view.pendingSettings && (
-        <p className="rounded-lg border border-gold/40 bg-gold/10 px-3 py-2 text-sm">New settings are saved and apply from the next hand.</p>
+        <p className="rounded-[12px] bg-brass/10 px-3.5 py-2.5 text-sm text-brass-soft shadow-[inset_0_0_0_1px_rgb(201_171_108/.35)]">New settings are saved and apply from the next hand.</p>
       )}
       <SettingsForm
         key={view.pendingSettings ? "pending" : "current"}
@@ -57,19 +57,19 @@ function PlayersTab({ view, send }: { view: TableView; send: Send }) {
   return (
     <div className="flex flex-col gap-3">
       {seated.length === 0 ? (
-        <p className="text-sm text-muted">Nobody is seated yet.</p>
+        <p className="text-sm text-ivory-500">Nobody is seated yet.</p>
       ) : (
         <>
-          <p className="text-xs text-muted">Every change is written to the ledger. Changes to players in a hand apply when it ends.</p>
+          <p className="text-xs text-ivory-500">Every change is written to the ledger. Changes to players in a hand apply when it ends.</p>
           {seated.map((s) => (
             <PlayerRow key={s.playerId} seat={s} view={view} send={send} />
           ))}
         </>
       )}
       {(view.blocked?.length ?? 0) > 0 && (
-        <div className="rounded-xl border border-line bg-ink p-3">
+        <div className="rounded-[12px] bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] p-3">
           <h3 className="mb-1 text-sm font-semibold">Blocked</h3>
-          <p className="mb-2 text-xs text-muted">They can&apos;t ask for a seat, chat or watch. (Someone determined can still come back from another browser.)</p>
+          <p className="mb-2 text-xs text-ivory-500">They can&apos;t ask for a seat, chat or watch. (Someone determined can still come back from another browser.)</p>
           <ul className="flex flex-col gap-1.5">
             {view.blocked!.map((b) => (
               <li key={b.playerId} className="flex items-center justify-between gap-2">
@@ -92,9 +92,9 @@ function JoinCodeSetting({ view, send }: { view: TableView; send: Send }) {
   const [code, setCode] = useState(view.joinCode ?? "");
   const valid = /^[A-Za-z0-9]{4,12}$/.test(code.trim());
   return (
-    <div className="rounded-xl border border-line bg-ink p-3">
+    <div className="rounded-[12px] bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] p-3">
       <h3 className="text-sm font-semibold">Join code</h3>
-      <p className="mb-2 text-xs text-muted">
+      <p className="mb-2 text-xs text-ivory-500">
         {view.joinCode
           ? `On: newcomers need “${view.joinCode}” to watch or ask for a seat. Players already seated don't.`
           : "Off: anyone with the link can watch and ask for a seat. Add a code for extra privacy if the link gets passed around."}
@@ -131,19 +131,33 @@ function JoinCodeSetting({ view, send }: { view: TableView; send: Send }) {
 
 function PlayerRow({ seat, view, send }: { seat: SeatView; view: TableView; send: Send }) {
   const dc = view.settings.displayCents;
-  const [text, setText] = useState(chipsToInput(view.settings.bigBlind * 100, dc));
-  const [amount, setAmount] = useState<number | null>(view.settings.bigBlind * 100);
+  // Empty until the host types: a prefilled amount is one tap from a mistake.
+  const [text, setText] = useState("");
+  const [amount, setAmount] = useState<number | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
   const isMe = seat.playerId === view.you.playerId;
-  const adjust = (op: "add" | "remove" | "set") => amount !== null && send({ type: "adjustStack", playerId: seat.playerId, op, amount });
+  const adjust = (op: "add" | "remove" | "set") => {
+    if (amount === null) return;
+    send({ type: "adjustStack", playerId: seat.playerId, op, amount });
+    const a = formatChips(amount, dc);
+    setSent(op === "add" ? `Adding ${a}` : op === "remove" ? `Removing ${a}` : `Setting stack to ${a}`);
+    setText("");
+    setAmount(null);
+  };
 
   return (
-    <div className="rounded-xl border border-line bg-ink p-3">
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <span className="truncate font-semibold">
-          {seat.isOwner && "★ "}
-          {seat.nickname} <span className="text-xs font-normal text-muted">seat {seat.seat}</span>
+    <div className="rounded-[12px] bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] p-3">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-[15px] font-medium text-ivory-50">
+            {seat.isOwner && <span className="text-brass">★ </span>}
+            {seat.nickname}
+          </span>
+          <span className="text-xs text-ivory-500">
+            {[`Seat ${seat.seat}`, isMe && "you", seat.away && "away", !seat.connected && "offline", seat.leaving && "leaving after this hand"].filter(Boolean).join(", ")}
+          </span>
         </span>
-        <span className="tabular font-bold text-gold">{formatChips(seat.stack, dc)}</span>
+        <span className="font-display tabular shrink-0 text-[20px] text-ivory-50">{formatChips(seat.stack, dc)}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <ChipInput
@@ -151,9 +165,11 @@ function PlayerRow({ seat, view, send }: { seat: SeatView; view: TableView; send
           className="w-24"
           text={text}
           ariaLabel={`Amount for ${seat.nickname}`}
+          placeholder="Amount"
           onText={(t, c) => {
             setText(t);
-            setAmount(c);
+            setAmount(t.trim() === "" ? null : c);
+            setSent(null);
           }}
         />
         <Button disabled={!amount} onClick={() => adjust("add")}>
@@ -166,8 +182,11 @@ function PlayerRow({ seat, view, send }: { seat: SeatView; view: TableView; send
           Set
         </Button>
       </div>
+      <p className="mt-1.5 min-h-[1.25rem] text-[12.5px] text-sage-300" role="status">
+        {sent && `${sent}. If they're in a hand, it applies when the hand ends.`}
+      </p>
       {!isMe && (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-white/[.06] pt-3">
           <ConfirmButton
             label={seat.leaving ? "Leaving after hand" : "Kick"}
             confirm={`Kick ${seat.nickname}?`}

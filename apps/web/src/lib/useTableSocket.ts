@@ -34,7 +34,7 @@ const UNREACHABLE_AFTER = 3;
  * Connects to a table and keeps the latest view the server sent. The view is
  * the only game state the page has: it never computes any itself.
  */
-export function useTableSocket(tableId: string) {
+export function useTableSocket(tableId: string, enabled = true) {
   const [view, setView] = useState<TableView | null>(null);
   const [connection, setConnection] = useState<Connection>("connecting");
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -58,6 +58,8 @@ export function useTableSocket(tableId: string) {
   }, []);
 
   useEffect(() => {
+    // A table known not to exist: don't keep knocking.
+    if (!enabled) return;
     let stopped = false;
     let failures = 0;
     let retry: ReturnType<typeof setTimeout> | undefined;
@@ -159,7 +161,14 @@ export function useTableSocket(tableId: string) {
       clearTimeout(retry);
       connect();
     };
+    // The browser knows the network went away: say so now, rather than when the
+    // next keep-alive goes unanswered (up to 35 s later).
+    const offline = () => {
+      const ws = wsRef.current;
+      if (!stopped && ws && ws.readyState === WebSocket.OPEN) dropAndReconnect(ws);
+    };
     window.addEventListener("online", wake);
+    window.addEventListener("offline", offline);
     document.addEventListener("visibilitychange", wake);
 
     return () => {
@@ -168,10 +177,11 @@ export function useTableSocket(tableId: string) {
       clearInterval(ping);
       clearTimeout(pongDue);
       window.removeEventListener("online", wake);
+      window.removeEventListener("offline", offline);
       document.removeEventListener("visibilitychange", wake);
       wsRef.current?.close(1000, "leaving");
     };
-  }, [tableId, toast]);
+  }, [tableId, toast, enabled]);
 
   const send = useCallback(
     (m: Exclude<ClientMessage, { type: "hello" }>) => {

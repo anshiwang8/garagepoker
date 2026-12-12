@@ -167,6 +167,21 @@ function headsUp(): TableView {
   return you(v, { labels: ["Ace high"], legal: { seat: 1, canCheck: false, callAmount: 10, canRaise: true, minRaiseTo: 40, maxRaiseTo: 2000 } });
 }
 
+/** t) Flop checked to the hero: a free check (Fold asks twice). Long name and a disconnected player. */
+function freeCheck(): TableView {
+  const seats = [
+    seat(1, "anshi", 1940, { isOwner: true, inHand: true, cards: ["Jh", "Td"] }),
+    seat(2, "Alexandria-Longname", 1940, { inHand: true, cards: [null, null], lastAction: { type: "check", amount: 0 } }),
+    seat(3, "Maya", 2120, { inHand: true, cards: [null, null], connected: false, lastAction: { type: "check", amount: 0 } }),
+  ];
+  const v = table([...seats, null, null, null], {
+    settings: { ...cents, seats: 6 },
+    buttonSeat: 1,
+    hand: hand({ street: "flop", boards: [["9c", "8h", "2s"]], pot: 60, boardShares: [60], currentBet: 0, toAct: 1, ...turn(0.9) }),
+  });
+  return you(v, { labels: ["Jack high"], legal: { seat: 1, canCheck: true, callAmount: 0, canRaise: true, minRaiseTo: 20, maxRaiseTo: 1940 } });
+}
+
 /** d) PLO flop, facing a bet; pot-limit caps the presets. */
 function ploPostflop(): TableView {
   const seats = [
@@ -473,4 +488,5 @@ export const DEV_STATES: DevState[] = [
   { id: "q", title: "Tic-Tac-Toe double board run twice", view: tttTwoRuns() },
   { id: "r", title: "Tic-Tac-Toe, new table, nobody seated", view: tttEmpty() },
   { id: "s", title: "Tic-Tac-Toe, spectator, 9 seats", view: tttSpectator() },
+  { id: "t", title: "Free check on the flop, long name, a player offline", view: freeCheck() },
 ];

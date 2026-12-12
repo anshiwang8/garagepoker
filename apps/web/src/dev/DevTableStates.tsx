@@ -13,7 +13,7 @@ export function DevTableStates({ state }: { state: string | undefined }) {
         <h1 className="mb-2 text-lg font-semibold">Table states (dev only)</h1>
         {DEV_STATES.map((s) => (
           <Link key={s.id} href={`?state=${s.id}`} className="rounded-lg border border-line bg-panel px-3 py-2 hover:bg-panel-2">
-            <span className="mr-2 font-mono text-gold">{s.id}</span>
+            <span className="mr-2 font-mono text-accent">{s.id}</span>
             {s.title}
           </Link>
         ))}

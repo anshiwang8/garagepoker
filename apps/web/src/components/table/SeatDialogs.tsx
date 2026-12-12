@@ -69,7 +69,7 @@ export function SeatRequestDialog({
         </Field>
         {started && (
           <fieldset className="flex flex-col gap-2 text-sm">
-            <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">When do you want to play?</legend>
+            <legend className="mb-2 text-[13px] font-medium text-ivory-400">When do you want to play?</legend>
             <label className="flex items-center gap-2">
               <input type="radio" checked={!postBlind} onChange={() => setPostBlind(false)} />
               Wait for the big blind

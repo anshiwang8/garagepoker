@@ -108,8 +108,8 @@ export function SettingsForm({
       }}
     >
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Game</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <legend className="mb-2.5 text-[13px] font-medium text-ivory-400">Game</legend>
+        <div className="grid grid-cols-2 gap-2">
           {VARIANT_NAMES.map((v) => {
             const reason = reasonFor({ ...s, variant: v }, "variant");
             const active = s.variant === v;
@@ -121,12 +121,14 @@ export function SettingsForm({
                 title={reason}
                 onClick={() => set("variant", v)}
                 aria-pressed={active}
-                className={`min-h-11 rounded-xl border px-2.5 py-2 text-left transition-colors disabled:opacity-40 ${
-                  active ? "border-gold bg-gold/10" : "border-line bg-ink hover:border-muted"
+                className={`group relative min-h-11 rounded-[12px] px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-150 disabled:opacity-40 ${
+                  active
+                    ? "bg-ivory-100 text-on-light shadow-[inset_0_1px_0_#fff,var(--shadow-1)]"
+                    : "bg-graphite-900/70 text-ivory-100 shadow-[inset_0_0_0_1px_rgb(255_255_255/.07)] hover:bg-graphite-800"
                 }`}
               >
                 <div className="text-sm font-semibold leading-tight">{VARIANT_LABELS[v].name}</div>
-                <div className="mt-0.5 text-[11px] leading-snug text-muted">{reason ?? VARIANT_LABELS[v].detail}</div>
+                <div className={`mt-0.5 text-[11.5px] leading-snug ${active ? "text-graphite-600" : "text-ivory-500"}`}>{reason ?? VARIANT_LABELS[v].detail}</div>
               </button>
             );
           })}
@@ -140,7 +142,7 @@ export function SettingsForm({
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Seats</legend>
+        <legend className="mb-2.5 text-[13px] font-medium text-ivory-400">Seats</legend>
         <div className="grid grid-cols-8 gap-1.5">
           {Array.from({ length: MAX_SEATS - MIN_SEATS + 1 }, (_, i) => i + MIN_SEATS).map((n) => {
             const reason =
@@ -153,8 +155,11 @@ export function SettingsForm({
                 title={reason}
                 aria-label={reason ? `${n} seats: ${reason}` : `${n} seats`}
                 onClick={() => set("seats", n)}
-                className={`min-h-11 rounded-lg border text-sm tabular disabled:opacity-30 disabled:line-through ${
-                  s.seats === n ? "border-gold bg-gold/15 font-semibold" : "border-line bg-ink"
+                aria-pressed={s.seats === n}
+                className={`min-h-11 rounded-[10px] text-sm tabular transition-colors disabled:opacity-30 disabled:line-through ${
+                  s.seats === n
+                    ? "bg-ivory-100 font-semibold text-on-light shadow-[inset_0_1px_0_#fff]"
+                    : "bg-graphite-900/70 text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.07)] hover:bg-graphite-800"
                 }`}
               >
                 {n}
@@ -171,7 +176,7 @@ export function SettingsForm({
         open={sectionsOpen}
       >
         <fieldset>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Boards</legend>
+          <legend className="mb-2.5 text-[13px] font-medium text-ivory-400">Boards</legend>
           <Segmented
             value={s.boards}
             onChange={(v) => set("boards", v)}
@@ -181,12 +186,12 @@ export function SettingsForm({
               reason: reasonFor({ ...s, boards: b }, "boards"),
             }))}
           />
-          <p className="mt-1.5 text-xs text-muted">
+          <p className="mt-2 text-xs leading-relaxed text-ivory-500">
             {reasonFor({ ...s, boards: 2 }, "boards") ?? "With 2 boards, each board takes half of every pot."}
           </p>
         </fieldset>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Bomb pots</legend>
+          <legend className="mb-2.5 text-[13px] font-medium text-ivory-400">Bomb pots</legend>
           <Segmented
             value={s.bombPotMode}
             onChange={(v) => set("bombPotMode", v)}
@@ -204,7 +209,7 @@ export function SettingsForm({
                       value={Number.isNaN(s.bombPotEvery) ? "" : s.bombPotEvery}
                       onChange={(e) => set("bombPotEvery", e.target.value === "" ? Number.NaN : Math.trunc(Number(e.target.value)))}
                     />
-                    <span className="text-sm text-muted">hands</span>
+                    <span className="text-sm text-ivory-500">hands</span>
                   </div>
                 </Field>
               ) : (
@@ -222,11 +227,11 @@ export function SettingsForm({
             </div>
           )}
           {s.bombPotMode !== "off" && (
-            <p className="text-xs text-muted">No preflop betting: action starts on the flop. Straddle is off in bomb pots.</p>
+            <p className="text-xs leading-relaxed text-ivory-500">No preflop betting: action starts on the flop. Straddle is off in bomb pots.</p>
           )}
         </fieldset>
         <fieldset>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Run it twice</legend>
+          <legend className="mb-2.5 text-[13px] font-medium text-ivory-400">Run it twice</legend>
           <Segmented
             value={s.runItTwice}
             onChange={(v) => set("runItTwice", v)}
@@ -236,12 +241,12 @@ export function SettingsForm({
               reason: m === "no" ? undefined : reasonFor({ ...s, runItTwice: m }, "runItTwice"),
             }))}
           />
-          <p className="mt-1.5 text-xs text-muted">
+          <p className="mt-2 text-xs leading-relaxed text-ivory-500">
             {reasonFor({ ...s, runItTwice: "ask" }, "runItTwice") ??
               "When everyone left is all-in: each run takes half of every pot. “Ask” needs everyone in the pot to agree within 5 s."}
           </p>
         </fieldset>
-        <div className="flex flex-col divide-y divide-line rounded-xl border border-line bg-ink px-3">
+        <div className="flex flex-col divide-y divide-white/[.06] rounded-[12px] bg-graphite-900/60 px-3.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)]">
           <Toggle label="UTG straddle (2 BB)" checked={s.straddle} onChange={(v) => set("straddle", v)} hint="Never heads-up" />
           <Toggle
             label="Show hands when all in"
@@ -279,7 +284,7 @@ export function SettingsForm({
             </select>
           </Field>
         </div>
-        <div className="flex flex-col divide-y divide-line rounded-xl border border-line bg-ink px-3">
+        <div className="flex flex-col divide-y divide-white/[.06] rounded-[12px] bg-graphite-900/60 px-3.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)]">
           <Toggle label="Auto-start next hand" checked={s.autoStart} onChange={(v) => set("autoStart", v)} hint="3 s to show results" />
         </div>
       </Section>
@@ -299,8 +304,8 @@ export function SettingsForm({
           </select>
         </Field>
         <fieldset>
-          <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">Mixed games</legend>
-          <p className="mb-2 text-xs text-muted">
+          <legend className="mb-1 text-[13px] font-medium text-ivory-400">Mixed games</legend>
+          <p className="mb-2.5 text-xs leading-relaxed text-ivory-500">
             Pick two or more to rotate, one orbit each, in the order you pick them. The table&apos;s game changes as it goes.
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -314,20 +319,20 @@ export function SettingsForm({
                   onClick={() =>
                     set("mixedGames", at >= 0 ? s.mixedGames.filter((x) => x !== v) : [...s.mixedGames, v])
                   }
-                  className={`min-h-11 rounded-full border px-3 text-sm ${at >= 0 ? "border-gold bg-gold/15 font-semibold" : "border-line bg-ink"}`}
+                  className={`min-h-11 rounded-full px-3.5 text-sm transition-colors ${at >= 0 ? "bg-ivory-100 font-semibold text-on-light" : "bg-graphite-900/70 text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.08)] hover:bg-graphite-800"}`}
                 >
-                  {at >= 0 && <span className="tabular mr-1 text-gold">{at + 1}.</span>}
+                  {at >= 0 && <span className="tabular mr-1 text-graphite-500">{at + 1}.</span>}
                   {VARIANT_LABELS[v].name}
                 </button>
               );
             })}
           </div>
-          {issue("mixedGames") && <p className="mt-1.5 text-xs text-danger-text">{issue("mixedGames")}</p>}
+          {issue("mixedGames") && <p className="mt-1.5 text-xs text-oxblood-400">{issue("mixedGames")}</p>}
         </fieldset>
       </Section>
 
       <Section title="Players and display" summary={playersSummary(s)} open={sectionsOpen}>
-        <div className="flex flex-col divide-y divide-line rounded-xl border border-line bg-ink px-3">
+        <div className="flex flex-col divide-y divide-white/[.06] rounded-[12px] bg-graphite-900/60 px-3.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)]">
           <Toggle
             label="Spectators"
             checked={s.spectators}
@@ -352,7 +357,7 @@ export function SettingsForm({
       </Section>
 
       {issues.length > 0 && (
-        <ul className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
+        <ul className="flex flex-col gap-1 rounded-[12px] bg-oxblood-700/20 px-3.5 py-2.5 text-sm text-oxblood-300 shadow-[inset_0_0_0_1px_rgb(224_113_107/.35)]" role="alert">
           {issues.map((i) => (
             <li key={`${i.field}-${i.message}`}>{i.message}</li>
           ))}
@@ -360,13 +365,17 @@ export function SettingsForm({
       )}
 
       {/* The submit row stays in reach at the bottom of the screen, however long the form gets. */}
-      <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t border-line bg-panel px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-        <Button type="submit" variant="primary" className="min-h-12 flex-1 py-3 text-base" disabled={invalid || busy}>
-          {busy ? "Working…" : submitLabel}
+      <div className="sticky bottom-0 z-10 -mx-5 flex flex-col gap-2 bg-gradient-to-t from-graphite-850 from-70% to-graphite-850/0 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-5">
+        {/* Errors sit beside the button that caused them, not below the fold. */}
+        {footer}
+        <p className="tabular truncate text-center text-[12.5px] text-ivory-500" aria-live="polite">
+          {configSummary(s)}
+        </p>
+        <Button type="submit" variant="primary" className="min-h-[52px] w-full py-3 text-[15px]" disabled={invalid || busy}>
+          {busy ? "Creating…" : submitLabel}
         </Button>
       </div>
       {extraActions?.(s, invalid)}
-      {footer}
     </form>
   );
 }
@@ -382,7 +391,10 @@ function Segmented<T extends string | number>({
   options: { value: T; label: string; reason?: string }[];
 }) {
   return (
-    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div
+      className="grid gap-1 rounded-[12px] bg-graphite-950/70 p-1 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)]"
+      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+    >
       {options.map((o) => (
         <button
           key={String(o.value)}
@@ -392,8 +404,8 @@ function Segmented<T extends string | number>({
           aria-label={o.reason ? `${o.label}: ${o.reason}` : o.label}
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`min-h-11 rounded-lg border px-2 py-1.5 text-sm disabled:opacity-35 disabled:line-through ${
-            value === o.value ? "border-gold bg-gold/15 font-semibold" : "border-line bg-ink"
+          className={`min-h-11 rounded-[9px] px-2 py-1.5 text-sm transition-colors disabled:opacity-35 disabled:line-through ${
+            value === o.value ? "bg-ivory-100 font-semibold text-on-light shadow-[inset_0_1px_0_#fff,var(--shadow-1)]" : "text-ivory-200 hover:bg-white/[.05]"
           }`}
         >
           {o.label}
@@ -413,7 +425,7 @@ function SeatReasons({ settings, highestOccupiedSeat }: { settings: TableSetting
   }
   if (reasons.size === 0) return null;
   return (
-    <ul className="mt-2 text-xs text-muted">
+    <ul className="mt-2 text-xs text-ivory-500">
       {[...reasons].map((r) => (
         <li key={r}>• {r}</li>
       ))}
@@ -427,22 +439,36 @@ function SeatReasons({ settings, highestOccupiedSeat }: { settings: TableSetting
  */
 function Section({ title, summary, open, children }: { title: string; summary: string; open: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group rounded-xl border border-line bg-ink/40 [&_summary::-webkit-details-marker]:hidden">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2">
-        <span className="flex min-w-0 flex-col">
-          <span className="text-sm font-semibold">{title}</span>
-          <span className="truncate text-xs text-muted">{summary}</span>
+    <details open={open} className="group rounded-[14px] bg-graphite-900/50 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] open:bg-graphite-900/70 [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-[14px] px-4 py-2.5 transition-colors hover:bg-white/[.03]">
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-[15px] font-medium text-ivory-50">{title}</span>
+          <span className="truncate text-[12.5px] text-ivory-500">{summary}</span>
         </span>
-        <span aria-hidden className="text-muted transition-transform group-open:rotate-180">
-          ▾
-        </span>
+        <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" className="shrink-0 text-ivory-500 transition-transform duration-200 group-open:rotate-180">
+          <path d="M3 5.25l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </summary>
-      <div className="flex flex-col gap-5 border-t border-line px-3 pb-4 pt-4">{children}</div>
+      <div className="flex flex-col gap-5 px-4 pb-5 pt-2">{children}</div>
     </details>
   );
 }
 
 const onOff = (b: boolean) => (b ? "on" : "off");
+
+/** One line saying what you're about to create: "No-limit Hold'em, 10/20, 8 seats, 2 boards". */
+function configSummary(s: TableSettings): string {
+  const blinds = `${chipsToInput(s.smallBlind, s.displayCents)}/${chipsToInput(s.bigBlind, s.displayCents)}${s.ante ? ` ante ${chipsToInput(s.ante, s.displayCents)}` : ""}`;
+  return [
+    s.mixedGames.length >= 2 ? `Mixed (${s.mixedGames.length} games)` : VARIANT_LABELS[s.variant].name,
+    blinds,
+    `${s.seats} seats`,
+    s.boards === 2 && "2 boards",
+    s.bombPotMode !== "off" && "bomb pots",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
 
 function houseRulesSummary(s: TableSettings): string {
   const parts = [

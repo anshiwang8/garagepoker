@@ -159,7 +159,7 @@ function sizes(
   const d = mode === "desktop";
   const plateW = d ? 160 : pick([132, 112, 88]);
   const plateH = d ? 58 : pick([52, 50, 46]);
-  const cardW = d ? (fan ? 40 : 50) : fan ? pick([34, 30, 28]) : pick([44, 40, 36]);
+  const cardW = d ? (fan ? 38 : 46) : fan ? pick([34, 30, 28]) : pick([40, 36, 32]);
   const cardH = Math.round(cardW * 1.4);
   const heroCardW = d ? 100 : 84;
   const heroCardH = d ? 140 : 118;
@@ -170,7 +170,7 @@ function sizes(
   const baseBoardW = grid
     ? (d ? [46, 40, 34, 30] : [44, 34])[gridCols - 1]! * gridScale
     : d
-      ? [72, 60, 46][Math.min(rows, 3) - 1]!
+      ? [86, 66, 48][Math.min(rows, 3) - 1]!
       : [62, 52, 40][Math.min(rows, 3) - 1]!;
   const boardGap = grid ? 4 : rows >= 3 ? 6 : 8;
   const boardLabelW = !grid && rows > 1 ? 22 : 0;
@@ -352,7 +352,8 @@ function phoneLayout(inp: LayoutInput, s: number, gridScale = 1): FeltLayout | n
         ? { x: inner + dir * 6 * s, y: plateY + ph / 2, align: sideName === "left" ? "left" : "right" }
         : { x: plate.x + pw / 2 + dir * pw * 0.12, y: plateY + ph + 4 * s + z.chipH / 2, align: "center" },
       // On the plate's lower outer corner: clear of the bet (inner side) and the pot.
-      dealer: { x: sideName === "left" ? plate.x + z.dealer * 0.7 : plate.x + pw - z.dealer * 0.7, y: plateY + ph },
+      // Low enough that it sits under the stack's digits rather than on them.
+      dealer: { x: sideName === "left" ? plate.x + z.dealer * 0.5 : plate.x + pw - z.dealer * 0.5, y: plateY + ph + z.dealer * 0.25 },
     });
   };
   // Clockwise from you: up the left side, along the top, down the right.

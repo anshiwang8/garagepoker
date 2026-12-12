@@ -49,18 +49,30 @@ export function ChatPanel({ view, send, autoFocus = false }: { view: TableView; 
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <ol ref={list} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1 text-sm" aria-live="polite" aria-label="Chat messages">
-        {messages.length === 0 && <li className="text-muted">No messages yet.</li>}
-        {messages.map((m) => (
-          <li key={m.id} className="break-words leading-snug">
-            <span className={`font-semibold ${m.mine ? "text-gold" : m.seat === null ? "text-muted" : "text-text"}`}>{m.name}</span>
-            <span className="text-muted">: </span>
-            {m.text}
+      <ol ref={list} className="scroll-quiet flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-1 text-sm" aria-live="polite" aria-label="Chat messages">
+        {messages.length === 0 && (
+          <li className="m-auto max-w-[16rem] py-8 text-center text-[13px] leading-relaxed text-ivory-500">
+            Nothing here yet. Messages go to everyone at the table{view.settings.spectators ? " and watching" : ""}.
           </li>
-        ))}
+        )}
+        {messages.map((m, i) => {
+          const prev = messages[i - 1];
+          const grouped = prev && prev.name === m.name && prev.seat === m.seat;
+          return (
+            <li key={m.id} className={`break-words leading-snug ${grouped ? "-mt-1.5" : ""}`}>
+              {!grouped && (
+                <span className="mb-0.5 flex items-baseline gap-1.5">
+                  <span className={`text-[12.5px] font-semibold ${m.mine ? "text-brass-soft" : "text-ivory-100"}`}>{m.name}</span>
+                  {m.seat === null && <span className="text-[11px] text-ivory-600">watching</span>}
+                </span>
+              )}
+              <span className="block text-ivory-200">{m.text}</span>
+            </li>
+          );
+        })}
       </ol>
       {blocked ? (
-        <p className="text-xs text-muted">{blocked}</p>
+        <p className="text-xs text-ivory-500">{blocked}</p>
       ) : (
         <form
           className="flex gap-2"
@@ -83,7 +95,7 @@ export function ChatPanel({ view, send, autoFocus = false }: { view: TableView; 
             type="submit"
             disabled={!text.trim()}
             aria-label="Send message"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gold text-ink disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-ivory-100 text-on-light transition-colors hover:bg-ivory-50 disabled:bg-graphite-700 disabled:text-ivory-500"
           >
             <SendHorizontal size={18} aria-hidden />
           </button>
