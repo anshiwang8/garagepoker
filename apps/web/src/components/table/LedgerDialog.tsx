@@ -23,7 +23,7 @@ export function LedgerDialog({ view, onClose, onRecap }: { view: TableView; onCl
         <div className="-mx-4 overflow-x-auto px-4">
           <table className="w-full text-sm tabular">
             <thead>
-              <tr className="border-b border-white/[.07] text-left text-xs uppercase tracking-wide text-muted">
+              <tr className="border-b border-white/[.07] text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory-600">
                 <th className="py-2 pr-2 font-medium">Player</th>
                 <th className="py-2 px-2 text-right font-medium">Buy-in</th>
                 <th className="py-2 px-2 text-right font-medium">Buy-out</th>

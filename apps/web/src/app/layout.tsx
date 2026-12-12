@@ -16,7 +16,7 @@ const ui = Instrument_Sans({
 const serif = Fraunces({
   variable: "--font-serif",
   subsets: ["latin"],
-  axes: ["opsz", "SOFT"],
+  axes: ["opsz"],
   display: "swap",
 });
 

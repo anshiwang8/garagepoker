@@ -140,7 +140,7 @@ function Highlights({ highlights, dc, send }: { highlights: HighlightView[]; dc:
   if (highlights.length === 0) return null;
   return (
     <section aria-label="Highlights">
-      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Highlights</h3>
+      <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory-600">Highlights</h3>
       <ul className="flex flex-col gap-1">
         {highlights.map((h) => (
           <li key={`${h.kind}-${h.hand}-${h.detail}`}>
@@ -182,7 +182,7 @@ export function RecapDialog({ view, onClose }: { view: TableView; onClose: () =>
           {formatChips(view.settings.bigBlind, dc)}
         </p>
         <section aria-label="Results">
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Results</h3>
+          <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory-600">Results</h3>
           <ul className="flex flex-col divide-y divide-white/[.06]/60">
             {results.map((r) => (
               <li key={r.playerId} className="flex justify-between py-1.5">
@@ -194,7 +194,7 @@ export function RecapDialog({ view, onClose }: { view: TableView; onClose: () =>
         </section>
         {s && s.highlights.length > 0 && (
           <section aria-label="Highlights">
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Highlights</h3>
+            <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory-600">Highlights</h3>
             <ul className="flex flex-col gap-1">
               {s.highlights.map((h) => (
                 <li key={`${h.kind}-${h.hand}-${h.detail}`}>

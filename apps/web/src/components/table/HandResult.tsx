@@ -48,7 +48,7 @@ export function HandResult({ view, send, seenCommitment }: { view: TableView; se
 
   return (
     <div className="text-sm" aria-label="Hand result">
-      <div className="mb-1 flex items-center justify-between text-xs uppercase tracking-wide text-muted">
+      <div className="mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory-600">
         <span>
           Hand {last.number} result{last.bombPot ? " · bomb pot" : ""}
           {last.secondRun ? " · ran twice" : ""}

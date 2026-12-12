@@ -352,7 +352,8 @@ function phoneLayout(inp: LayoutInput, s: number, gridScale = 1): FeltLayout | n
         ? { x: inner + dir * 6 * s, y: plateY + ph / 2, align: sideName === "left" ? "left" : "right" }
         : { x: plate.x + pw / 2 + dir * pw * 0.12, y: plateY + ph + 4 * s + z.chipH / 2, align: "center" },
       // On the plate's lower outer corner: clear of the bet (inner side) and the pot.
-      dealer: { x: sideName === "left" ? plate.x + z.dealer * 0.7 : plate.x + pw - z.dealer * 0.7, y: plateY + ph },
+      // Low enough that it sits under the stack's digits rather than on them.
+      dealer: { x: sideName === "left" ? plate.x + z.dealer * 0.5 : plate.x + pw - z.dealer * 0.5, y: plateY + ph + z.dealer * 0.25 },
     });
   };
   // Clockwise from you: up the left side, along the top, down the right.
