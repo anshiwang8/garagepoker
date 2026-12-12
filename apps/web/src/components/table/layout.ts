@@ -170,7 +170,7 @@ function sizes(
   const baseBoardW = grid
     ? (d ? [46, 40, 34, 30] : [44, 34])[gridCols - 1]! * gridScale
     : d
-      ? [72, 60, 46][Math.min(rows, 3) - 1]!
+      ? [86, 66, 48][Math.min(rows, 3) - 1]!
       : [62, 52, 40][Math.min(rows, 3) - 1]!;
   const boardGap = grid ? 4 : rows >= 3 ? 6 : 8;
   const boardLabelW = !grid && rows > 1 ? 22 : 0;

@@ -282,6 +282,7 @@ function Center({
           <div
             key={`${run}-${board}`}
             data-box="board"
+            role="group"
             className="absolute flex items-center"
             style={{ left: (layout.w - rowW) / 2, top, width: rowW, height: z.boardCardH }}
             aria-label={label || "Board"}
@@ -418,7 +419,7 @@ function GridBoards({
         const lit = winning?.get(`${run}-${board}`) ?? null;
         const backs = run === 0 && rabbitStrip;
         return (
-          <div key={`${run}-${board}`} data-box="board" className="flex flex-col items-center" aria-label={label || "Board"}>
+          <div key={`${run}-${board}`} data-box="board" role="group" className="flex flex-col items-center" aria-label={label || "Board"}>
             {z.gridLabelH > 0 && (
               <span className="text-center font-semibold leading-none tracking-[0.06em] text-felt-muted" style={{ height: z.gridLabelH, fontSize: 10 * z.s }}>
                 {label}

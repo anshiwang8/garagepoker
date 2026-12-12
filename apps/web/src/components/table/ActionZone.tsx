@@ -68,7 +68,7 @@ export function ActionZone({
     );
     if (!learn) return row(false);
     return (
-      <div className="ml-auto flex w-[80%] max-w-[34rem] flex-col gap-1.5">
+      <div className="ml-auto flex w-full max-w-[34rem] flex-col gap-1.5">
         <p className="text-xs text-white/75" role="note">
           {turnHint(view)}
         </p>
@@ -80,7 +80,7 @@ export function ActionZone({
   if (showingResult(view) && me && canShowCards(view)) return <ShowCardsBar view={view} send={send} />;
   if (view.status === "paused" && view.you.isOwner && !hand) {
     return (
-      <div className="ml-auto flex w-[80%] max-w-[34rem]">
+      <div className="ml-auto flex w-full max-w-[34rem]">
         <ActButton tone="gold" onClick={() => send({ type: "startGame" })}>
           {view.handNumber === 0 ? "Start game" : "Resume game"}
         </ActButton>
@@ -188,7 +188,6 @@ function ActionRow({ view, sent, onRaise, act, full = false }: { view: TableView
         onBlur={() => setFoldArmed(false)}
         hotkey="F"
         sub={foldArmed ? "Tap again" : undefined}
-        aria-label={foldArmed ? "Fold: you could check for free. Tap again to fold" : undefined}
       >
         {foldArmed ? "Fold?" : "Fold"}
       </ActButton>
@@ -198,7 +197,7 @@ function ActionRow({ view, sent, onRaise, act, full = false }: { view: TableView
 
 function Pill({ children }: { children: ReactNode }) {
   return (
-    <div className="flex justify-center lg:justify-end">
+    <div className="flex justify-center">
       <div
         key={typeof children === "string" ? children : undefined}
         className="fade-up flex min-h-11 items-center gap-2 rounded-full bg-graphite-850/90 px-4 py-2 text-sm text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.07),var(--shadow-2)]"
@@ -452,11 +451,14 @@ function ShowCardsBar({ view, send }: { view: TableView; send: Send }) {
         const done = !showable.includes(c);
         const suit = LIGHT_SUIT[c[1]!]!;
         return (
-          <ActButton key={c} tone="green" disabled={done} onClick={() => show([c])} aria-label={done ? `${c} shown` : `Show ${c}`}>
+          <ActButton key={c} tone="green" disabled={done} onClick={() => show([c])}>
             {done ? (
-              <span className="text-[13px]">Shown</span>
+              <span className="text-[13px]">
+                <span className="sr-only">{c} </span>Shown
+              </span>
             ) : (
               <span className="text-lg normal-case" style={{ color: suit.color }}>
+                <span className="sr-only">Show </span>
                 {rankText(c)}
                 {suit.symbol}
               </span>

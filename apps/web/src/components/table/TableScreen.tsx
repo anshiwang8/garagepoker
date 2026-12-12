@@ -19,7 +19,8 @@ import { OwnerMenu } from "./OwnerMenu";
 import { ReplayDialog } from "./ReplayDialog";
 import { ApprovalPopup, RebuyDialog, SeatRequestDialog } from "./SeatDialogs";
 import { countdownFor } from "./tableText";
-import { TopBar } from "./TopBar";
+import { readSound, TopBar } from "./TopBar";
+import { playTurnChime } from "@/lib/sound";
 
 export type Send = (m: Exclude<ClientMessage, { type: "hello" }>) => void;
 
@@ -95,6 +96,13 @@ export function TableScreen({
     setDialog(null);
   };
 
+  // Your turn arrives: a soft chime if sound is on (the only sound GaragePoker makes).
+  const myTurn = !!view.you.legal && !!view.hand;
+  const turnKey = myTurn ? `${view.handNumber}:${view.hand?.street}` : null;
+  useEffect(() => {
+    if (turnKey && readSound()) playTurnChime();
+  }, [turnKey]);
+
   // A requested history export arrived: save it as a text file.
   useEffect(() => {
     if (!historyExport) return;
@@ -128,7 +136,8 @@ export function TableScreen({
         className={`relative flex shrink-0 items-end gap-4 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-h-[5.75rem] transition-opacity duration-200 sm:px-4 lg:px-6 ${connection !== "open" ? "opacity-60" : ""}`}
         aria-label="Actions"
       >
-        <div className="min-w-0 flex-1">
+        {/* Phones: full width, in thumb reach. Desktop: centred under your seat. */}
+        <div className="min-w-0 flex-1 lg:mx-auto lg:max-w-[38rem]">
           <ActionZone key={view.handNumber} view={view} send={send} now={now} initialRaising={initialRaising} />
         </div>
       </section>
@@ -137,7 +146,8 @@ export function TableScreen({
       {/* Desktop sidebar: chat and this hand's log; collapses to a tab on the right edge. */}
       {wide && sidebarOpen && (
         <aside className="fade-up flex w-80 shrink-0 flex-col border-l border-white/[.06] bg-graphite-900/80 backdrop-blur-sm xl:w-[22rem]" aria-label="Chat and log">
-          <div className="flex items-center gap-1 px-2 pb-1 pt-2" role="tablist" aria-label="Side panel">
+          <div className="flex items-center gap-1 px-2 pb-1 pt-2">
+            <div className="flex items-center gap-1" role="tablist" aria-label="Side panel">
             {SIDE_TABS.map((t) => (
               <button
                 key={t.id}
@@ -156,6 +166,7 @@ export function TableScreen({
                 )}
               </button>
             ))}
+            </div>
             <button
               type="button"
               onClick={() => toggleSidebar(false)}

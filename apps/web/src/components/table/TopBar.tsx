@@ -13,7 +13,7 @@ const SOUND_KEY = "gp.sound";
 const soundListeners = new Set<() => void>();
 /** Used when storage is blocked (private mode): the choice lasts until reload. */
 let soundFallback = true;
-function readSound(): boolean {
+export function readSound(): boolean {
   try {
     const v = localStorage.getItem(SOUND_KEY);
     return v === null ? soundFallback : v !== "off";
@@ -22,7 +22,7 @@ function readSound(): boolean {
   }
 }
 
-/** Sound on/off, remembered in this browser. There are no sounds yet: it only shows the choice. */
+/** Sound on/off, remembered in this browser. It controls the your-turn chime (lib/sound.ts). */
 function useSoundPref(): [boolean, () => void] {
   const on = useSyncExternalStore(
     (l) => {
@@ -180,9 +180,9 @@ export function TopBar({
       </nav>
       {/* The room's name plate: wordmark, and on wide screens the game and stakes. */}
       <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 overflow-hidden min-[420px]:flex">
-        <Link href="/" className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 text-ivory-100" aria-label="GaragePoker home">
+        <Link href="/" className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 text-ivory-100" title="GaragePoker home">
           <Monogram />
-          <span className="font-display hidden text-[17px] font-medium tracking-[-0.01em] xl:inline">GaragePoker</span>
+          <span className="font-display sr-only text-[17px] font-medium tracking-[-0.01em] xl:not-sr-only">GaragePoker</span>
         </Link>
         <span className="hidden h-4 w-px bg-white/10 lg:block" aria-hidden />
         <span className="tabular hidden truncate text-[13px] text-ivory-500 lg:block">

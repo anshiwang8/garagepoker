@@ -284,18 +284,19 @@ export function SitButton({ number, size, onSit, style }: { number: number; size
       type="button"
       onClick={onSit}
       data-box="sit"
-      aria-label={`Sit in seat ${number}`}
       className="group absolute flex flex-col items-center justify-center rounded-full border border-dashed border-ivory-200/45 bg-graphite-950/45 text-ivory-100 transition-colors duration-150 hover:border-ivory-100 hover:bg-ivory-100/10"
       style={{ width: size, height: size, ...style }}
     >
       <span className="font-semibold leading-none" style={{ fontSize: Math.max(12, size * 0.25) }}>
         Sit
       </span>
-      {size >= 44 && (
-        <span className="tabular mt-0.5 leading-none text-ivory-500 group-hover:text-ivory-200" style={{ fontSize: Math.max(9, size * 0.15) }}>
-          {number}
-        </span>
-      )}
+      <span className="sr-only"> in seat </span>
+      <span
+        className={`tabular mt-0.5 leading-none text-ivory-500 group-hover:text-ivory-200 ${size >= 44 ? "" : "sr-only"}`}
+        style={{ fontSize: Math.max(9, size * 0.15) }}
+      >
+        {number}
+      </span>
     </button>
   );
 }
