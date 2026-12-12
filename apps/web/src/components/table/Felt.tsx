@@ -139,7 +139,8 @@ export function Felt({
 
 function Rail({ layout }: { layout: FeltLayout }) {
   const { felt, radius, z } = layout;
-  const rail = Math.max(10, 15 * z.s);
+  // The rail grows with the table, within a range that still reads as wood.
+  const rail = Math.round(Math.min(24, Math.max(11, Math.max(felt.w, felt.h) * 0.018)));
   const trim = Math.max(1.5, 2 * z.s);
   const feltRadius = Math.max(0, radius - rail);
   // The betting line sits a little in from the rail.
@@ -278,6 +279,8 @@ function Center({
         const label = [multiRun && `R${run + 1}`, boards.length > 1 && `B${board + 1}`].filter(Boolean).join(" ");
         const hunted = run === 0 && result?.rabbit ? (result.rabbit.boards[board] ?? []) : [];
         const missing = run === 0 && rabbitStrip ? 5 - cards.length : 0;
+        // Empty card wells for streets still to come, so the board keeps its shape.
+        const wells = hand ? Math.max(0, 5 - cards.length) : 0;
         return (
           <div
             key={`${run}-${board}`}
@@ -294,6 +297,14 @@ function Center({
             )}
             <div className="relative flex" style={{ gap: z.boardGap }}>
               <BoardCards cards={cards} w={z.boardCardW} h={z.boardCardH} />
+              {Array.from({ length: wells }, (_, j) => (
+                <div
+                  key={`w${j}`}
+                  aria-hidden
+                  className="shrink-0 border border-felt-text/10 bg-black/[0.07]"
+                  style={{ width: z.boardCardW, height: z.boardCardH, borderRadius: Math.max(4, z.boardCardW * 0.08) }}
+                />
+              ))}
               {/* Rabbit cards: what would have come. Display only. */}
               {hunted.map((c, j) => (
                 <PlayingCard key={`r${j}`} card={c} w={z.boardCardW} h={z.boardCardH} dim />
@@ -528,6 +539,7 @@ function plateTag(seat: SeatView, view: TableView): { text: string; tone: "dange
   if (!seat.connected) return { text: "Offline", tone: "muted" };
   if (seat.leaving) return { text: "Leaving", tone: "muted" };
   if (!view.hand) return seat.waitingForBB ? { text: "Wait BB", tone: "muted" } : null;
+  if (seat.inHand && seat.folded) return { text: "Folded", tone: "muted" };
   if (seat.inHand && !seat.folded && seat.allIn) return { text: "All in", tone: "danger" };
   const a = seat.lastAction?.type;
   if (seat.inHand && !seat.folded && (a === "check" || a === "call" || a === "bet" || a === "raise")) return { text: a, tone: "info" };

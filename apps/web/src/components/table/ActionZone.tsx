@@ -30,7 +30,7 @@ export function ActionZone({
   /** Dev states only: open with the raise panel showing. */
   initialRaising?: boolean;
 }) {
-  const [raising, setRaising] = useState<{ hand: number; open: boolean }>({ hand: view.handNumber, open: initialRaising });
+  const [raising, setRaising] = useState<{ hand: number; open: boolean; byKey?: boolean }>({ hand: view.handNumber, open: initialRaising });
   const hand = view.hand;
   // A tap is for this moment in the hand; until the server moves on, the buttons are "sent".
   const seq = hand?.log.length ?? 0;
@@ -38,6 +38,8 @@ export function ActionZone({
   const learn = usePrefs().learn;
   const legal = view.you.legal;
   const me = view.you.seat !== null ? view.seats[view.you.seat - 1] : null;
+  // The misclick guard lives here, not in the row, so coming Back from the raise panel doesn't re-arm it.
+  const armed = useArmed(hand && legal ? `${view.handNumber}:${seq}:${legal.callAmount}` : "idle");
 
   if (view.you.request) {
     return (
@@ -61,10 +63,24 @@ export function ActionZone({
       send({ type: "act", hand: view.handNumber, seq, action });
     };
     if (open) {
-      return <RaisePanel view={view} onBack={() => setRaising({ hand: view.handNumber, open: false })} onRaise={(to) => act({ type: "raise", to })} />;
+      return (
+        <RaisePanel
+          view={view}
+          focusAmount={!!raising.byKey}
+          onBack={() => setRaising({ hand: view.handNumber, open: false })}
+          onRaise={(to) => act({ type: "raise", to })}
+        />
+      );
     }
     const row = (full: boolean) => (
-      <ActionRow view={view} sent={sent} full={full} onRaise={() => setRaising({ hand: view.handNumber, open: true })} act={act} />
+      <ActionRow
+        view={view}
+        sent={sent}
+        armed={armed}
+        full={full}
+        onRaise={(byKey) => setRaising({ hand: view.handNumber, open: true, byKey })}
+        act={act}
+      />
     );
     if (!learn) return row(false);
     return (
@@ -140,13 +156,27 @@ function useArmed(key: string): boolean {
   return armedFor === key;
 }
 
-function ActionRow({ view, sent, onRaise, act, full = false }: { view: TableView; sent: boolean; onRaise: () => void; act: Act; full?: boolean }) {
+function ActionRow({
+  view,
+  sent,
+  armed,
+  onRaise,
+  act,
+  full = false,
+}: {
+  view: TableView;
+  sent: boolean;
+  /** False for a moment after the buttons appear or the price changes: taps are ignored. */
+  armed: boolean;
+  onRaise: (byKey: boolean) => void;
+  act: Act;
+  full?: boolean;
+}) {
   const hand = view.hand!;
   const legal = view.you.legal!;
   const me = view.seats[view.you.seat! - 1]!;
   const dc = view.settings.displayCents;
   const callAllIn = legal.callAmount > 0 && legal.callAmount >= me.stack;
-  const armed = useArmed(`${view.handNumber}:${hand.log.length}:${legal.callAmount}`);
   // Folding when you could check for free takes a second tap (or F twice).
   const [foldArmed, setFoldArmed] = useState(false);
   useEffect(() => {
@@ -163,12 +193,21 @@ function ActionRow({ view, sent, onRaise, act, full = false }: { view: TableView
   useShortcuts({
     k: legal.canCheck && !sent ? guard(() => act({ type: "check" })) : null,
     c: legal.canCheck || sent ? null : guard(() => act({ type: "call" })),
-    r: legal.canRaise && !sent ? guard(onRaise) : null,
+    r: legal.canRaise && !sent ? guard(() => onRaise(true)) : null,
     f: sent ? null : fold,
   });
   return (
-    <div className={`ml-auto flex gap-2 ${full ? "w-full" : "w-full max-w-[34rem]"}`} role="group" aria-label="Your turn" aria-busy={sent}>
-      <ActButton tone="raise" disabled={!legal.canRaise || sent} busy={sent && legal.canRaise} onClick={guard(onRaise)} hotkey="R">
+    <div
+      className={`ml-auto flex gap-2 transition-opacity duration-150 ${full ? "w-full" : "w-full max-w-[34rem]"} ${armed ? "" : "opacity-80"}`}
+      role="group"
+      aria-label="Your turn"
+      aria-busy={sent}
+    >
+      {/* Announces the fold confirmation (the button's own text changes silently). */}
+      <span className="sr-only" role="status">
+        {foldArmed ? "Checking is free. Press Fold again to fold anyway." : ""}
+      </span>
+      <ActButton tone="raise" disabled={!legal.canRaise || sent} busy={sent && legal.canRaise} onClick={guard(() => onRaise(false))} hotkey="R">
         {hand.currentBet === 0 ? "Bet" : "Raise"}
       </ActButton>
       {legal.canCheck ? (
@@ -187,7 +226,7 @@ function ActionRow({ view, sent, onRaise, act, full = false }: { view: TableView
         onClick={fold}
         onBlur={() => setFoldArmed(false)}
         hotkey="F"
-        sub={foldArmed ? "Tap again" : undefined}
+        sub={foldArmed ? "Check is free" : undefined}
       >
         {foldArmed ? "Fold?" : "Fold"}
       </ActButton>
@@ -198,12 +237,14 @@ function ActionRow({ view, sent, onRaise, act, full = false }: { view: TableView
 function Pill({ children }: { children: ReactNode }) {
   return (
     <div className="flex justify-center">
+      {/* The live region stays put; only the text inside it is replaced (and fades in). */}
       <div
-        key={typeof children === "string" ? children : undefined}
-        className="fade-up flex min-h-11 items-center gap-2 rounded-full bg-graphite-850/90 px-4 py-2 text-sm text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.07),var(--shadow-2)]"
+        className="flex min-h-11 items-center gap-2 rounded-full bg-graphite-850/90 px-4 py-2 text-sm text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.07),var(--shadow-2)]"
         role="status"
       >
-        {children}
+        <span key={typeof children === "string" ? children : undefined} className="fade-up flex items-center gap-2">
+          {children}
+        </span>
       </div>
     </div>
   );
@@ -215,12 +256,12 @@ function Pill({ children }: { children: ReactNode }) {
  */
 const TONES = {
   primary: "border-transparent bg-ivory-100 text-on-light shadow-[inset_0_1px_0_#fff,0_1px_0_rgb(0_0_0/.4),var(--shadow-2)] hover:bg-ivory-50 active:bg-ivory-200",
-  raise: "border-white/12 bg-graphite-700 text-ivory-100 shadow-[inset_0_1px_0_rgb(255_255_255/.07),var(--shadow-2)] hover:bg-graphite-600 active:bg-graphite-800",
-  fold: "border-oxblood-600/70 bg-graphite-900 text-oxblood-400 hover:bg-oxblood-700/25 active:bg-oxblood-700/40",
+  raise: "border-line-strong bg-graphite-600 text-ivory-50 shadow-[inset_0_1px_0_rgb(255_255_255/.09),var(--shadow-2)] hover:bg-graphite-500 active:bg-graphite-700",
+  fold: "border-oxblood-600/80 bg-oxblood-700/25 text-oxblood-300 hover:bg-oxblood-700/40 active:bg-oxblood-700/55",
   foldArmed: "border-oxblood-400 bg-oxblood-600 text-white",
   gold: "border-transparent bg-ivory-100 text-on-light shadow-[inset_0_1px_0_#fff,var(--shadow-2)] hover:bg-ivory-50 active:bg-ivory-200",
   grey: "border-white/12 bg-graphite-850 text-ivory-200 hover:bg-graphite-800 active:bg-graphite-900",
-  green: "border-white/12 bg-graphite-700 text-ivory-100 shadow-[inset_0_1px_0_rgb(255_255_255/.07),var(--shadow-2)] hover:bg-graphite-600 active:bg-graphite-800",
+  green: "border-line-strong bg-graphite-600 text-ivory-50 shadow-[inset_0_1px_0_rgb(255_255_255/.07),var(--shadow-2)] hover:bg-graphite-600 active:bg-graphite-800",
   greenFilled: "border-transparent bg-ivory-100 text-on-light shadow-[inset_0_1px_0_#fff,var(--shadow-2)] hover:bg-ivory-50 active:bg-ivory-200",
 };
 
@@ -240,7 +281,7 @@ function ActButton({
     <button
       type="button"
       aria-keyshortcuts={hotkey}
-      className={`relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-[12px] border px-1.5 font-semibold leading-tight transition-[background-color,color,transform,opacity] duration-150 active:scale-[0.985] disabled:pointer-events-none ${busy ? "disabled:opacity-55" : "disabled:opacity-30"} ${TONES[tone]} ${className}`}
+      className={`relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-[10px] border px-1.5 font-semibold leading-tight transition-[background-color,color,transform,opacity] duration-150 active:scale-[0.985] disabled:pointer-events-none ${busy ? "disabled:opacity-55" : "disabled:opacity-30"} ${TONES[tone]} ${className}`}
       {...props}
     >
       {hotkey && (
@@ -260,7 +301,18 @@ function inBigBlinds(amount: number, bb: number): string {
   return `${Math.floor(tenths / 10)}${tenths % 10 ? `.${tenths % 10}` : ""}BB`;
 }
 
-function RaisePanel({ view, onBack, onRaise }: { view: TableView; onBack: () => void; onRaise: (to: number) => void }) {
+function RaisePanel({
+  view,
+  onBack,
+  onRaise,
+  focusAmount = false,
+}: {
+  view: TableView;
+  onBack: () => void;
+  onRaise: (to: number) => void;
+  /** Opened with the R key: put the cursor in the amount, ready to type. (Not on touch: no keyboard pops up.) */
+  focusAmount?: boolean;
+}) {
   const legal = view.you.legal!;
   const hand = view.hand!;
   const { settings } = view;
@@ -332,7 +384,14 @@ function RaisePanel({ view, onBack, onRaise }: { view: TableView; onBack: () => 
               autoComplete="off"
               aria-label="Bet amount"
               aria-invalid={!!error}
-              className="font-display tabular w-full min-w-0 bg-transparent pr-14 text-[32px] font-medium leading-none text-ivory-50 outline-none"
+              ref={(el) => {
+                if (el && focusAmount && document.activeElement !== el && !el.dataset.focused) {
+                  el.dataset.focused = "1";
+                  el.focus();
+                  el.select();
+                }
+              }}
+              className="tabular w-full min-w-0 bg-transparent pr-14 text-[30px] font-semibold leading-none tracking-[-0.01em] text-ivory-50 outline-none"
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
@@ -394,8 +453,8 @@ function RaisePanel({ view, onBack, onRaise }: { view: TableView; onBack: () => 
           </span>
         </div>
       </div>
-      <div className="flex w-[6.5rem] shrink-0 flex-col gap-2">
-        <ActButton tone="grey" className="flex-none" onClick={onBack} hotkey="Escape">
+      <div className="flex w-[6.5rem] shrink-0 flex-col gap-2 pt-[26px]">
+        <ActButton tone="grey" onClick={onBack} hotkey="Escape">
           Back
         </ActButton>
         <ActButton tone="greenFilled" disabled={!!error} onClick={() => onRaise(amount)} sub={formatChips(amount, dc)} hotkey="Enter">
@@ -443,7 +502,9 @@ function ShowCardsBar({ view, send }: { view: TableView; send: Send }) {
   const cards = [...shown, ...showable].sort(byRank);
   const show = (cs: string[]) => send({ type: "showCards", hand: last.number, cards: cs });
   return (
-    <div className="ml-auto flex w-full max-w-[34rem] gap-2" role="group" aria-label="Show your cards">
+    <div className="ml-auto flex w-full max-w-[34rem] flex-col gap-1.5" role="group" aria-label="Show your cards">
+      <p className="text-[12.5px] text-ivory-500">Show your cards to the table? Showing is final.</p>
+      <div className="flex gap-2">
       <ActButton tone="green" className={cards.length > 2 ? "flex-[1.6]" : "flex-[1.4]"} disabled={showable.length === 0} onClick={() => show(showable)}>
         <span className={cards.length > 2 ? "" : "text-[15px]"}>{cards.length > 2 ? "Show all" : "Show all cards"}</span>
       </ActButton>
@@ -453,8 +514,12 @@ function ShowCardsBar({ view, send }: { view: TableView; send: Send }) {
         return (
           <ActButton key={c} tone="green" disabled={done} onClick={() => show([c])}>
             {done ? (
-              <span className="text-[13px]">
-                <span className="sr-only">{c} </span>Shown
+              <span className="flex flex-col items-center text-[12px] leading-tight">
+                <span className="text-[15px] normal-case" style={{ color: suit.color }}>
+                  {rankText(c)}
+                  {suit.symbol}
+                </span>
+                Shown
               </span>
             ) : (
               <span className="text-lg normal-case" style={{ color: suit.color }}>
@@ -466,6 +531,7 @@ function ShowCardsBar({ view, send }: { view: TableView; send: Send }) {
           </ActButton>
         );
       })}
+      </div>
     </div>
   );
 }

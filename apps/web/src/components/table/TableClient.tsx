@@ -15,13 +15,14 @@ import { VARIANT_SHORT } from "./tableText";
  * never computes game state itself.
  */
 export function TableClient({ tableId }: { tableId: string }) {
+  // Set once the server says this table doesn't exist.
+  const [missing, setMissing] = useState<boolean | null>(null);
   const { view, connection, send, toasts, dismiss, clockOffset, commitments, replay, closeReplay, history, historyExport, clearExport } =
-    useTableSocket(tableId);
+    useTableSocket(tableId, missing !== true);
   const now = useServerNow(clockOffset, !!view?.hand?.toAct || !!view?.hand?.ritOffer || !!view?.hand?.discard);
 
   // Can't connect before ever seeing the table: ask whether it exists at all,
   // so a dead link says so instead of "still trying" forever.
-  const [missing, setMissing] = useState<boolean | null>(null);
   const struggling = !view && (connection === "reconnecting" || connection === "unreachable");
   useEffect(() => {
     if (!struggling || missing !== null) return;
@@ -56,11 +57,14 @@ export function TableClient({ tableId }: { tableId: string }) {
       return (
         <StateScreen
           title="This table isn't here"
-          body="The link may be mistyped, or the table closed: tables close after 12 hours with nobody at them."
+          body="The link may be mistyped (codes are case-sensitive), or the table closed: tables close after 12 hours with nobody at them."
           actions={
             <>
               <Link href="/" className="flex min-h-12 items-center justify-center rounded-[12px] bg-ivory-100 px-5 font-semibold text-on-light">
                 Start a new table
+              </Link>
+              <Link href="/#join-title" className="flex min-h-12 items-center justify-center rounded-[12px] px-5 font-medium text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.1)]">
+                Try another code
               </Link>
             </>
           }

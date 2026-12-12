@@ -71,7 +71,7 @@ export function CardBack({ w, h, style }: { w: number; h: number; style?: CSSPro
           opacity: 0.7,
         }}
       />
-      {w >= 34 && (
+      {w >= 44 && (
         <div className="absolute inset-0 flex items-center justify-center">
           <span
             className="font-display flex items-center justify-center font-semibold"
@@ -97,7 +97,7 @@ export function CardBack({ w, h, style }: { w: number; h: number; style?: CSSPro
 /**
  * A face-up card: a large serif rank and its suit in the top-left corner
  * (readable when cards overlap in a fan), and a large suit in the lower
- * right. Courts and aces carry a fine ruled frame so they read at a glance.
+ * right. 
  * `card` null is a card back.
  */
 export function PlayingCard({
@@ -117,7 +117,6 @@ export function PlayingCard({
   const suit = SUITS[card[1]!]!;
   const rank = rankText(card);
   const r = Math.max(3, w * 0.09);
-  const court = "JQKA".includes(card[0]!);
   const small = w < 40;
   return (
     <div
@@ -126,13 +125,6 @@ export function PlayingCard({
       className={`card-face relative shrink-0 overflow-hidden leading-none ${dim ? "brightness-[.55] saturate-[.7]" : ""}`}
       style={{ width: w, height: h, borderRadius: r, color: suit.color, ...style }}
     >
-      {court && !small && (
-        <div
-          aria-hidden
-          className="absolute"
-          style={{ left: w * 0.3, top: h * 0.27, right: w * 0.07, bottom: w * 0.07, borderRadius: r * 0.6, border: `1px solid currentColor`, opacity: 0.18 }}
-        />
-      )}
       <span
         aria-hidden
         className="absolute flex flex-col items-center"

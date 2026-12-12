@@ -87,18 +87,18 @@
   --color-on-light: #15130f;
 
   /* Hand-strength tags by tier (SPEC §7), 4.5:1 or better with ivory text. */
-  --color-tier-1: #3d4542;
-  --color-tier-2: #1f5f55;
-  --color-tier-3: #4d3c78;
-  --color-tier-4: #8e2a31;
+  --color-tier-1: var(--color-graphite-600);
+  --color-tier-2: var(--color-sage-700);
+  --color-tier-3: #6f5a33;
+  --color-tier-4: var(--color-oxblood-600);
 
   /* Timers: plenty, getting short, nearly out; time bank. */
   /* (Drawn on the active plate, which is ivory: dark enough to read on it.) */
   --color-timer-ok: var(--color-sage-700);
   --color-timer-warn: #a8781f;
   --color-timer-low: #9b2227;
-  --color-bank: #5b4a96;
-  --color-bank-deep: #5b4a96;
+  --color-bank: #6f5a33;
+  --color-bank-deep: #6f5a33;
 
   /* On the felt. */
   --color-chip: var(--color-ivory-100);
@@ -199,11 +199,14 @@ input[type="range"] {
 }
 .grain {
   position: relative;
+  isolation: isolate;
 }
+/* Under the content (z-index -1 in its own stacking context), so it never tints cards or text. */
 .grain::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
   opacity: 0.35;
   mix-blend-mode: overlay;
@@ -456,9 +459,10 @@ input[type="range"] {
 
 /* The dealer button: an ivory puck with a bevelled edge. */
 .dealer-button {
-  background: radial-gradient(circle at 42% 32%, #fffdf7 0%, #f1ebdd 55%, #d9d1bf 100%);
+  background: radial-gradient(circle at 42% 32%, #f3e3bc 0%, var(--color-brass-300) 50%, var(--color-brass-400) 100%);
   box-shadow:
-    0 1.5px 0 #a79f8d,
+    inset 0 0 0 1px rgb(111 90 51 / 0.7),
+    0 1.5px 0 #6f5a33,
     0 3px 8px rgb(0 0 0 / 0.55),
     inset 0 0 0 1px rgb(0 0 0 / 0.08);
 }

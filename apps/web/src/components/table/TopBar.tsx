@@ -1,7 +1,7 @@
 "use client";
 
 import type { TableView } from "@garagepoker/protocol";
-import { Coffee, LogOut, Menu, Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
+import { Coffee, LogOut, Menu, MessageSquare, Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
 import { formatChips } from "@/lib/chips";
 import { VARIANT_SHORT } from "./tableText";
 import Link from "next/link";
@@ -107,12 +107,15 @@ function SquareIcon({
   onClick,
   tone = "default",
   onBlur,
+  pressed,
   children,
 }: {
   label: string;
   onClick: () => void;
   tone?: "default" | "gold" | "danger";
   onBlur?: () => void;
+  /** For toggles: on or off. */
+  pressed?: boolean;
   children: ReactNode;
 }) {
   const color =
@@ -125,7 +128,8 @@ function SquareIcon({
     <button
       type="button"
       aria-label={label}
-      title={label}
+      aria-pressed={pressed}
+      title={pressed === undefined ? label : `${label} ${pressed ? "on" : "off"}`}
       onClick={onClick}
       onBlur={onBlur}
       className={`flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-[12px] font-semibold transition-colors duration-150 hover:bg-white/[.05] lg:h-10 ${color}`}
@@ -140,12 +144,15 @@ export function TopBar({
   send,
   onOptions,
   unread = false,
+  onChat,
 }: {
   view: TableView;
   send: Send;
   onOptions: () => void;
   /** Chat messages you haven't seen (shown as a dot on Options). */
   unread?: boolean;
+  /** Opens chat; while there are unread messages a Chat button shows beside Options. */
+  onChat?: () => void;
 }) {
   const me = view.you.seat !== null ? view.seats[view.you.seat - 1] : null;
   const live = view.status !== "ended";
@@ -158,7 +165,10 @@ export function TopBar({
   return (
     <header className="relative z-20 flex shrink-0 items-center gap-1 px-1.5 pt-[env(safe-area-inset-top)] lg:gap-2 lg:px-3" style={{ minHeight: 60 }}>
       <nav className="flex items-center lg:gap-0.5" aria-label="Table">
-        <BarButton icon={<Menu size={20} strokeWidth={1.75} />} label="Options" onClick={onOptions} badge={(view.requests?.length ?? 0) > 0 || unread} />
+        <BarButton icon={<Menu size={20} strokeWidth={1.75} />} label="Options" onClick={onOptions} badge={(view.requests?.length ?? 0) > 0} />
+        {unread && onChat && (
+          <BarButton icon={<MessageSquare size={20} strokeWidth={1.75} />} label="Chat" onClick={onChat} badge />
+        )}
         {me && live && (
           <BarButton
             icon={<LogOut size={20} strokeWidth={1.75} />}
@@ -191,7 +201,7 @@ export function TopBar({
         </span>
       </div>
       <div className="ml-auto flex items-center gap-1.5 lg:gap-2">
-        <SquareIcon label={sound ? "Sound on" : "Sound off"} onClick={toggleSound}>
+        <SquareIcon label="Sound" pressed={sound} onClick={toggleSound}>
           {sound ? <Volume2 size={18} strokeWidth={1.75} /> : <VolumeX size={18} strokeWidth={1.75} />}
         </SquareIcon>
         {owner && <span className="mx-0.5 hidden h-5 w-px bg-white/10 sm:block" aria-hidden />}

@@ -366,6 +366,8 @@ export function SettingsForm({
 
       {/* The submit row stays in reach at the bottom of the screen, however long the form gets. */}
       <div className="sticky bottom-0 z-10 -mx-5 flex flex-col gap-2 bg-gradient-to-t from-graphite-850 from-70% to-graphite-850/0 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-5">
+        {/* Errors sit beside the button that caused them, not below the fold. */}
+        {footer}
         <p className="tabular truncate text-center text-[12.5px] text-ivory-500" aria-live="polite">
           {configSummary(s)}
         </p>
@@ -374,7 +376,6 @@ export function SettingsForm({
         </Button>
       </div>
       {extraActions?.(s, invalid)}
-      {footer}
     </form>
   );
 }

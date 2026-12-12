@@ -159,7 +159,7 @@ function sizes(
   const d = mode === "desktop";
   const plateW = d ? 160 : pick([132, 112, 88]);
   const plateH = d ? 58 : pick([52, 50, 46]);
-  const cardW = d ? (fan ? 40 : 50) : fan ? pick([34, 30, 28]) : pick([44, 40, 36]);
+  const cardW = d ? (fan ? 38 : 46) : fan ? pick([34, 30, 28]) : pick([40, 36, 32]);
   const cardH = Math.round(cardW * 1.4);
   const heroCardW = d ? 100 : 84;
   const heroCardH = d ? 140 : 118;

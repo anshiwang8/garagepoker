@@ -462,7 +462,7 @@ export default {
 		if (info && request.method === "GET") {
 			if (!origin) return json({ error: "Origin not allowed" }, 403, null);
 			const exists = await env.TABLE.getByName(info[1]!).exists();
-			return json({ exists }, exists ? 200 : 404, origin);
+			return json({ exists }, exists ? 200 : 404, origin, { "Cache-Control": "no-store" });
 		}
 
 		const ws = WS_PATH.exec(url.pathname);

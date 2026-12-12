@@ -1,6 +1,6 @@
 "use client";
 
-import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type ButtonHTMLAttributes, createContext, type ReactNode, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { chipsToInput, parseChips } from "@/lib/chips";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
@@ -36,6 +36,12 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * moves into it and stays there (Tab wraps), returns to where it was on
  * close, and Escape closes only the topmost dialog.
  */
+/**
+ * True while it's the viewer's turn at the table. Open dialogs show a
+ * "Your turn" strip, so a sheet never hides the action from you.
+ */
+export const YourTurnContext = createContext(false);
+
 export function Modal({
   title,
   onClose,
@@ -48,6 +54,7 @@ export function Modal({
   wide?: boolean;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const yourTurn = useContext(YourTurnContext);
   const close = useRef(onClose);
   useEffect(() => {
     close.current = onClose;
@@ -88,7 +95,7 @@ export function Modal({
   }, [title]);
 
   return (
-    <div className="scrim-in fixed inset-0 z-40 flex items-end justify-center bg-black/65 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={onClose}>
+    <div className="scrim-in fixed inset-0 z-40 flex items-end justify-center bg-black/70 sm:items-center sm:p-4" onClick={onClose}>
       <div
         ref={panel}
         role="dialog"
@@ -117,6 +124,18 @@ export function Modal({
           )}
           </div>
           <div className="mx-5 h-px bg-white/[.06]" aria-hidden />
+          <div role="status" className="contents">
+            {yourTurn && onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="turn-arrive mx-3 mt-2 flex min-h-11 items-center justify-between gap-3 rounded-[12px] bg-ivory-100 px-4 text-left text-[14px] font-semibold text-on-light"
+              >
+                <span>It&apos;s your turn</span>
+                <span className="text-[13px] font-medium text-graphite-600">Back to the table →</span>
+              </button>
+            )}
+          </div>
         </div>
         <div className="px-5 pb-5 pt-4">{children}</div>
       </div>

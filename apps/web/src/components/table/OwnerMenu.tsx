@@ -2,7 +2,7 @@
 
 import type { SeatView, TableView } from "@garagepoker/protocol";
 import { useState } from "react";
-import { chipsToInput, formatChips } from "@/lib/chips";
+import { formatChips } from "@/lib/chips";
 import { SettingsForm } from "../SettingsForm";
 import { Button, ChipInput, ConfirmButton, inputClass, Modal } from "../ui";
 import type { Send } from "@/lib/useTableSocket";
@@ -131,10 +131,19 @@ function JoinCodeSetting({ view, send }: { view: TableView; send: Send }) {
 
 function PlayerRow({ seat, view, send }: { seat: SeatView; view: TableView; send: Send }) {
   const dc = view.settings.displayCents;
-  const [text, setText] = useState(chipsToInput(view.settings.bigBlind * 100, dc));
-  const [amount, setAmount] = useState<number | null>(view.settings.bigBlind * 100);
+  // Empty until the host types: a prefilled amount is one tap from a mistake.
+  const [text, setText] = useState("");
+  const [amount, setAmount] = useState<number | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
   const isMe = seat.playerId === view.you.playerId;
-  const adjust = (op: "add" | "remove" | "set") => amount !== null && send({ type: "adjustStack", playerId: seat.playerId, op, amount });
+  const adjust = (op: "add" | "remove" | "set") => {
+    if (amount === null) return;
+    send({ type: "adjustStack", playerId: seat.playerId, op, amount });
+    const a = formatChips(amount, dc);
+    setSent(op === "add" ? `Adding ${a}` : op === "remove" ? `Removing ${a}` : `Setting stack to ${a}`);
+    setText("");
+    setAmount(null);
+  };
 
   return (
     <div className="rounded-[12px] bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] p-3">
@@ -156,9 +165,11 @@ function PlayerRow({ seat, view, send }: { seat: SeatView; view: TableView; send
           className="w-24"
           text={text}
           ariaLabel={`Amount for ${seat.nickname}`}
+          placeholder="Amount"
           onText={(t, c) => {
             setText(t);
-            setAmount(c);
+            setAmount(t.trim() === "" ? null : c);
+            setSent(null);
           }}
         />
         <Button disabled={!amount} onClick={() => adjust("add")}>
@@ -171,6 +182,9 @@ function PlayerRow({ seat, view, send }: { seat: SeatView; view: TableView; send
           Set
         </Button>
       </div>
+      <p className="mt-1.5 min-h-[1.25rem] text-[12.5px] text-sage-300" role="status">
+        {sent && `${sent}. If they're in a hand, it applies when the hand ends.`}
+      </p>
       {!isMe && (
         <div className="mt-3 flex flex-wrap gap-2 border-t border-white/[.06] pt-3">
           <ConfirmButton

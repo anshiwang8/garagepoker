@@ -167,8 +167,8 @@ export function NamePlate({
         width: w,
         height: h,
         padding: `0 ${Math.max(7, w * 0.075)}px`,
-        opacity: dim ? 0.48 : 1,
-        filter: dim ? "saturate(.4)" : undefined,
+        opacity: dim ? 0.7 : 1,
+        filter: dim ? "saturate(.35) brightness(.85)" : undefined,
         ...style,
       }}
     >
@@ -270,7 +270,7 @@ export function DealerButton({ size, style }: { size: number; style?: CSSPropert
       role="img"
       aria-label="Dealer button"
       className="dealer-button font-display absolute flex items-center justify-center rounded-full font-semibold text-on-light"
-      style={{ width: size, height: size, fontSize: size * 0.52, lineHeight: 1, transition: "left 320ms var(--ease-out), top 320ms var(--ease-out)", ...style }}
+      style={{ width: size, height: size, fontSize: size * 0.52, lineHeight: 1, ...style }}
     >
       D
     </span>

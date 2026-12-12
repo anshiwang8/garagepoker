@@ -37,7 +37,7 @@ test("keyboard: F asks twice when a check is free", async ({ page, isMobile }) =
   await expect(page.getByRole("group", { name: "Your turn" })).toBeVisible();
   await page.waitForTimeout(500);
   await page.keyboard.press("f");
-  await expect(page.getByRole("button", { name: /Tap again/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Fold\?/ })).toBeVisible();
   await page.keyboard.press("f");
   // Sent: the dev preview has no server, so the row stays in its sent state.
   await expect(page.getByRole("group", { name: "Your turn" })).toHaveAttribute("aria-busy", "true");

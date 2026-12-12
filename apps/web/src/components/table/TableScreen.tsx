@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import type { Connection, Toast } from "@/lib/useTableSocket";
-import { Button, inputClass, Modal } from "../ui";
+import { Button, inputClass, Modal, YourTurnContext } from "../ui";
 import { ActionZone } from "./ActionZone";
 import { ChatPanel, unreadCount } from "./Chat";
 import { downloadText, HandsPanel, RecapDialog, StatsPanel } from "./Session";
@@ -20,7 +20,7 @@ import { ReplayDialog } from "./ReplayDialog";
 import { ApprovalPopup, RebuyDialog, SeatRequestDialog } from "./SeatDialogs";
 import { countdownFor } from "./tableText";
 import { readSound, TopBar } from "./TopBar";
-import { playTurnChime } from "@/lib/sound";
+import { playTurnChime, unlockAudioOnFirstGesture } from "@/lib/sound";
 
 export type Send = (m: Exclude<ClientMessage, { type: "hello" }>) => void;
 
@@ -99,6 +99,7 @@ export function TableScreen({
   // Your turn arrives: a soft chime if sound is on (the only sound GaragePoker makes).
   const myTurn = !!view.you.legal && !!view.hand;
   const turnKey = myTurn ? `${view.handNumber}:${view.hand?.street}` : null;
+  useEffect(() => unlockAudioOnFirstGesture(), []);
   useEffect(() => {
     if (turnKey && readSound()) playTurnChime();
   }, [turnKey]);
@@ -111,8 +112,9 @@ export function TableScreen({
   }, [historyExport, clearExport, view.tableId]);
 
   return (
+    <YourTurnContext value={myTurn}>
     <div className="table-page table-room grain flex flex-col overflow-hidden">
-      <TopBar view={view} send={send} onOptions={() => setDialog({ kind: "options" })} unread={unread > 0 && !wide} />
+      <TopBar view={view} send={send} onOptions={() => setDialog({ kind: "options" })} unread={unread > 0 && !wide} onChat={() => setDialog({ kind: "chat" })} />
 
       <div className="flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
@@ -145,7 +147,7 @@ export function TableScreen({
 
       {/* Desktop sidebar: chat and this hand's log; collapses to a tab on the right edge. */}
       {wide && sidebarOpen && (
-        <aside className="fade-up flex w-80 shrink-0 flex-col border-l border-white/[.06] bg-graphite-900/80 backdrop-blur-sm xl:w-[22rem]" aria-label="Chat and log">
+        <aside className="fade-up flex w-80 shrink-0 flex-col border-l border-white/[.06] bg-graphite-900/85 xl:w-[22rem]" aria-label="Chat and log">
           <div className="flex items-center gap-1 px-2 pb-1 pt-2">
             <div className="flex items-center gap-1" role="tablist" aria-label="Side panel">
             {SIDE_TABS.map((t) => (
@@ -297,6 +299,7 @@ export function TableScreen({
         ))}
       </div>
     </div>
+    </YourTurnContext>
   );
 }
 
