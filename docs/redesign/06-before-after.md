@@ -2,7 +2,7 @@
 
 These screenshots come from the same scripted live session, run on the baseline commit (before) and on this branch (after). Four real browser clients joined one table, against a local `wrangler dev` and `next dev`. The card deals differ between runs because the shuffle is random. Images are WebP at 1× and live in `screenshots/before/` and `screenshots/after/`.
 
-To retake them, run `node live.mjs <outdir>`, the session script described in 07-test-results.md (its steps are the same as `apps/web/e2e/live.spec.ts`).
+The capture script was a one-off Playwright script kept outside the repo. It follows the same steps as `apps/web/e2e/live.spec.ts`, plus a screenshot after each step.
 
 ## Home, desktop
 
