@@ -1,22 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Instrument_Sans } from "next/font/google";
 import { ERROR_BANNER_SCRIPT } from "@/lib/errorBanner";
 import { PREFS_SCRIPT } from "@/lib/prefsScript";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+/** Interface text: compact, clear at small sizes, with a condensed width for name plates. */
+const ui = Instrument_Sans({
+  variable: "--font-ui",
   subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+/** The display face: wordmark, the pot, big amounts and card ranks. */
+const serif = Fraunces({
+  variable: "--font-serif",
   subsets: ["latin"],
+  axes: ["opsz", "SOFT"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "GaragePoker",
-  description: "Home-game poker tables. Every game your group plays, no paywall.",
+  description: "Private poker tables for your home game. Free, no accounts, no real money.",
 };
 
 export const viewport: Viewport = {
@@ -25,13 +31,13 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   // The on-screen keyboard shrinks the page instead of covering the bet box.
   interactiveWidget: "resizes-content",
-  themeColor: "#0b1210",
+  themeColor: "#0c0d0c",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // PREFS_SCRIPT sets data-* preferences on <html> before React hydrates; that's expected.
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${ui.variable} ${serif.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         {/* First, before any bundle: shows errors on screen even if the app can't start. */}
         <script dangerouslySetInnerHTML={{ __html: ERROR_BANNER_SCRIPT }} />

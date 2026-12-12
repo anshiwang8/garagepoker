@@ -123,7 +123,7 @@ export function StatsPanel({ view, send, onRecap }: { view: TableView; send: Sen
       <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[11px] text-muted">
         {STAT_HELP.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="font-semibold text-white/70">{k}</dt>
+            <dt className="font-semibold text-ivory-200">{k}</dt>
             <dd>{v}</dd>
           </div>
         ))}
@@ -151,7 +151,7 @@ function Highlights({ highlights, dc, send }: { highlights: HighlightView[]; dc:
               aria-label={`${h.title}: ${h.detail}. Replay hand ${h.hand}`}
             >
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-gold">{h.title}</span>
+                <span className="block font-semibold text-brass-soft">{h.title}</span>
                 <span className="block truncate text-xs text-muted">
                   {h.detail} · hand #{h.hand}
                 </span>
@@ -183,7 +183,7 @@ export function RecapDialog({ view, onClose }: { view: TableView; onClose: () =>
         </p>
         <section aria-label="Results">
           <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Results</h3>
-          <ul className="flex flex-col divide-y divide-line/60">
+          <ul className="flex flex-col divide-y divide-white/[.06]/60">
             {results.map((r) => (
               <li key={r.playerId} className="flex justify-between py-1.5">
                 <span className="font-semibold">{r.nickname}</span>
@@ -198,7 +198,7 @@ export function RecapDialog({ view, onClose }: { view: TableView; onClose: () =>
             <ul className="flex flex-col gap-1">
               {s.highlights.map((h) => (
                 <li key={`${h.kind}-${h.hand}-${h.detail}`}>
-                  <span className="font-semibold text-gold">{h.title}</span>
+                  <span className="font-semibold text-brass-soft">{h.title}</span>
                   <span className="text-muted">
                     {" "}
                     · {h.detail}
@@ -230,15 +230,15 @@ function downloadRecapImage(view: TableView) {
   if (!g) return;
   const css = getComputedStyle(document.documentElement);
   const color = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const gold = color("--color-gold", "#e9b949");
+  const gold = color("--color-brass-soft", "#dcc48f");
   const text = color("--color-text", "#e8efe9");
   const muted = color("--color-muted", "#93a59c");
   const win = color("--color-act-text", "#4ade80");
   const lose = color("--color-danger-text", "#f87171");
 
   const bg = g.createLinearGradient(0, 0, 0, canvas.height);
-  bg.addColorStop(0, "#0f3f28");
-  bg.addColorStop(1, "#0b1210");
+  bg.addColorStop(0, "#1f3b2e");
+  bg.addColorStop(1, "#0c0d0c");
   g.fillStyle = bg;
   g.fillRect(0, 0, canvas.width, canvas.height);
 

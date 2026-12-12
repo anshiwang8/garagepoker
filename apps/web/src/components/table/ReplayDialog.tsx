@@ -62,13 +62,13 @@ export function ReplayDialog({ replay, displayCents, onClose }: { replay: Replay
             {frame.pot > 0 && (
               <>
                 {" · Pot "}
-                <span className="text-gold">{formatChips(frame.pot, dc)}</span>
+                <span className="text-brass-soft">{formatChips(frame.pot, dc)}</span>
               </>
             )}
           </span>
         </div>
 
-        <ul className="min-h-12 rounded-lg border border-line bg-ink px-3 py-2" aria-live="polite">
+        <ul className="min-h-12 rounded-lg bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] px-3 py-2" aria-live="polite">
           {frame.events.length === 0 ? (
             <li className="text-muted">Cards dealt.</li>
           ) : (
@@ -113,7 +113,7 @@ export function ReplayDialog({ replay, displayCents, onClose }: { replay: Replay
           </div>
         )}
 
-        <ul className="flex flex-col divide-y divide-line/50">
+        <ul className="flex flex-col divide-y divide-white/[.06]/50">
           {frame.seats.map((s) => (
             <li key={s.seat} className={`flex items-center gap-2 py-1.5 ${s.folded ? "opacity-50" : ""}`}>
               <span className="w-24 truncate font-semibold">{s.nickname}</span>
@@ -124,7 +124,7 @@ export function ReplayDialog({ replay, displayCents, onClose }: { replay: Replay
               </span>
               <span className="ml-auto text-right tabular">
                 {s.bet > 0 && <span className="mr-2 text-xs text-muted">bet {formatChips(s.bet, dc)}</span>}
-                <span className="text-gold">{formatChips(s.stack, dc)}</span>
+                <span className="text-brass-soft">{formatChips(s.stack, dc)}</span>
               </span>
             </li>
           ))}

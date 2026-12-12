@@ -1,7 +1,21 @@
 "use client";
 
 import { shortHash, type LogEntryView, type TableView } from "@garagepoker/protocol";
-import { ChevronRight } from "lucide-react";
+import {
+  BookText,
+  ChartNoAxesColumn,
+  ChevronRight,
+  CirclePlus,
+  GraduationCap,
+  History,
+  Link2,
+  ListOrdered,
+  MessageSquare,
+  Palette,
+  ScrollText,
+  SlidersHorizontal,
+  Users,
+} from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { copyText, Modal } from "../ui";
 import { actionText } from "./Seat";
@@ -45,47 +59,103 @@ export function OptionsSheet({
 
   return (
     <Modal title="Options" onClose={onClose}>
-      <div className="-mx-2 flex flex-col">
-        {view.chat && (
-          <Row onClick={() => onPick("chat")} note={unread > 0 ? `${unread} new` : undefined}>
-            Chat
-          </Row>
-        )}
-        <Row onClick={() => onPick("ledger")}>Ledger</Row>
-        {view.handNumber > 0 && !view.you.watchBlocked && <Row onClick={() => onPick("replay")}>Last hand</Row>}
-        {view.handNumber > 0 && !view.you.watchBlocked && <Row onClick={() => onPick("hands")}>Hand history</Row>}
-        {view.session && view.session.hands > 0 && <Row onClick={() => onPick("stats")}>Session stats</Row>}
-        {!view.you.watchBlocked && <Row onClick={() => onPick("log")}>Log</Row>}
-        {me && live && view.settings.rebuys && <Row onClick={() => onPick("rebuy")}>Rebuy</Row>}
-        {view.you.isOwner && live && <Row onClick={() => onPick("settings")}>Table settings</Row>}
+      <div className="-mx-2 flex flex-col gap-4">
         {view.you.isOwner && live && (
-          <Row onClick={() => onPick("players")} note={requests > 0 ? `${requests} waiting` : undefined}>
-            Players
-          </Row>
+          <Group title="Host" host>
+            <Row icon={<Users size={18} />} onClick={() => onPick("players")} note={requests > 0 ? `${requests} waiting` : undefined}>
+              Players and seats
+            </Row>
+            <Row icon={<SlidersHorizontal size={18} />} onClick={() => onPick("settings")}>
+              Table settings
+            </Row>
+          </Group>
         )}
-        <Row onClick={() => onPick("howto")}>How to play</Row>
-        <Row onClick={() => onPick("appearance")}>Appearance</Row>
-        <Row
-          onClick={async () => {
-            setCopied((await copyText(window.location.href)) ? "copied" : "failed");
-            setTimeout(() => setCopied("idle"), 1500);
-          }}
-          note={copied === "copied" ? "Copied" : copied === "failed" ? "Couldn't copy: use the address bar" : undefined}
-        >
-          Copy table link
-        </Row>
+        <Group title="Session">
+          {view.chat && (
+            <Row icon={<MessageSquare size={18} />} onClick={() => onPick("chat")} note={unread > 0 ? `${unread} new` : undefined}>
+              Chat
+            </Row>
+          )}
+          <Row icon={<BookText size={18} />} onClick={() => onPick("ledger")}>
+            Ledger
+          </Row>
+          {me && live && view.settings.rebuys && (
+            <Row icon={<CirclePlus size={18} />} onClick={() => onPick("rebuy")}>
+              Rebuy
+            </Row>
+          )}
+          {view.session && view.session.hands > 0 && (
+            <Row icon={<ChartNoAxesColumn size={18} />} onClick={() => onPick("stats")}>
+              Session stats
+            </Row>
+          )}
+        </Group>
+        {!view.you.watchBlocked && (
+          <Group title="Hands">
+            {view.handNumber > 0 && (
+              <Row icon={<History size={18} />} onClick={() => onPick("replay")}>
+                Replay last hand
+              </Row>
+            )}
+            {view.handNumber > 0 && (
+              <Row icon={<ListOrdered size={18} />} onClick={() => onPick("hands")}>
+                Hand history
+              </Row>
+            )}
+            <Row icon={<ScrollText size={18} />} onClick={() => onPick("log")}>
+              This hand&apos;s log
+            </Row>
+          </Group>
+        )}
+        <Group title="Table">
+          <Row
+            icon={<Link2 size={18} />}
+            onClick={async () => {
+              setCopied((await copyText(window.location.href)) ? "copied" : "failed");
+              setTimeout(() => setCopied("idle"), 1500);
+            }}
+            note={copied === "copied" ? "Copied" : copied === "failed" ? "Couldn't copy: use the address bar" : undefined}
+          >
+            Copy table link
+          </Row>
+          <Row icon={<GraduationCap size={18} />} onClick={() => onPick("howto")}>
+            How to play
+          </Row>
+          <Row icon={<Palette size={18} />} onClick={() => onPick("appearance")}>
+            Appearance
+          </Row>
+        </Group>
       </div>
-      {facts.length > 0 && <p className="mt-3 text-center font-mono text-[11px] text-muted">{facts.join(" · ")}</p>}
+      {facts.length > 0 && <p className="tabular mt-4 text-center text-[11.5px] text-ivory-600">{facts.join(" · ")}</p>}
     </Modal>
   );
 }
 
-function Row({ onClick, note, children }: { onClick: () => void; note?: string; children: ReactNode }) {
+/** A titled group of rows; the host's group is marked in brass. */
+function Group({ title, host = false, children }: { title: string; host?: boolean; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-12 items-center gap-2 rounded-lg px-2 text-left text-base hover:bg-panel-2">
+    <section className="flex flex-col" aria-label={title}>
+      <h3 className={`px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${host ? "text-brass" : "text-ivory-600"}`}>{title}</h3>
+      <div className="flex flex-col">{children}</div>
+    </section>
+  );
+}
+
+function Row({ onClick, note, icon, children }: { onClick: () => void; note?: string; icon?: ReactNode; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-12 items-center gap-3 rounded-[10px] px-2 text-left text-[15px] text-ivory-100 transition-colors hover:bg-white/[.05]"
+    >
+      {icon && (
+        <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-white/[.05] text-ivory-400">
+          {icon}
+        </span>
+      )}
       <span className="flex-1">{children}</span>
-      {note && <span className="text-sm text-gold">{note}</span>}
-      <ChevronRight size={18} className="text-muted" aria-hidden />
+      {note && <span className="text-[13px] font-medium text-brass-soft">{note}</span>}
+      <ChevronRight size={16} className="text-ivory-600" aria-hidden />
     </button>
   );
 }
@@ -115,7 +185,7 @@ export function LogLines({ view, compact = false }: { view: TableView; compact?:
     if (e.street !== street && STREETS[e.street]) {
       street = e.street;
       items.push(
-        <li key={`s${i}`} className={`font-semibold uppercase tracking-wide text-muted ${compact ? "text-[10px]" : "pt-2 text-xs"}`}>
+        <li key={`s${i}`} className={`font-semibold uppercase tracking-[0.14em] text-ivory-600 ${compact ? "pt-1.5 text-[10px]" : "pt-3 text-[11px]"}`}>
           {STREETS[e.street]}
         </li>,
       );

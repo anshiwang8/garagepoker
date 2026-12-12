@@ -43,7 +43,7 @@ export function ActionZone({
     return (
       <Pill>
         Waiting for the owner to approve your {view.you.request.kind === "seat" ? "seat" : "rebuy"}…
-        <button type="button" className="ml-2 font-semibold text-gold relative before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']" onClick={() => send({ type: "cancelRequest" })}>
+        <button type="button" className="ml-2 font-semibold text-accent relative before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']" onClick={() => send({ type: "cancelRequest" })}>
           Cancel
         </button>
       </Pill>
@@ -126,34 +126,71 @@ function useShortcuts(keys: Record<string, (() => void) | null>) {
   });
 }
 
+/**
+ * Taps in the first moment after the buttons appear (or the price changes)
+ * are ignored: a tap meant for something else can't land on a new button.
+ */
+const ARM_MS = 350;
+function useArmed(key: string): boolean {
+  const [armedFor, setArmedFor] = useState<string | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setArmedFor(key), ARM_MS);
+    return () => clearTimeout(t);
+  }, [key]);
+  return armedFor === key;
+}
+
 function ActionRow({ view, sent, onRaise, act, full = false }: { view: TableView; sent: boolean; onRaise: () => void; act: Act; full?: boolean }) {
   const hand = view.hand!;
   const legal = view.you.legal!;
   const me = view.seats[view.you.seat! - 1]!;
   const dc = view.settings.displayCents;
   const callAllIn = legal.callAmount > 0 && legal.callAmount >= me.stack;
+  const armed = useArmed(`${view.handNumber}:${hand.log.length}:${legal.callAmount}`);
+  // Folding when you could check for free takes a second tap (or F twice).
+  const [foldArmed, setFoldArmed] = useState(false);
+  useEffect(() => {
+    if (!foldArmed) return;
+    const t = setTimeout(() => setFoldArmed(false), 3000);
+    return () => clearTimeout(t);
+  }, [foldArmed]);
+  const fold = () => {
+    if (!armed || sent) return;
+    if (legal.canCheck && !foldArmed) return setFoldArmed(true);
+    act({ type: "fold" });
+  };
+  const guard = (fn: () => void) => () => armed && fn();
   useShortcuts({
-    k: legal.canCheck && !sent ? () => act({ type: "check" }) : null,
-    c: legal.canCheck || sent ? null : () => act({ type: "call" }),
-    r: legal.canRaise && !sent ? onRaise : null,
-    f: sent ? null : () => act({ type: "fold" }),
+    k: legal.canCheck && !sent ? guard(() => act({ type: "check" })) : null,
+    c: legal.canCheck || sent ? null : guard(() => act({ type: "call" })),
+    r: legal.canRaise && !sent ? guard(onRaise) : null,
+    f: sent ? null : fold,
   });
   return (
-    <div className={`ml-auto flex gap-2 ${full ? "w-full" : "w-[80%] max-w-[34rem]"}`} role="group" aria-label="Your turn" aria-busy={sent}>
-      <ActButton tone="green" disabled={!legal.canRaise || sent} busy={sent && legal.canRaise} onClick={onRaise} hotkey="R">
+    <div className={`ml-auto flex gap-2 ${full ? "w-full" : "w-full max-w-[34rem]"}`} role="group" aria-label="Your turn" aria-busy={sent}>
+      <ActButton tone="raise" disabled={!legal.canRaise || sent} busy={sent && legal.canRaise} onClick={guard(onRaise)} hotkey="R">
         {hand.currentBet === 0 ? "Bet" : "Raise"}
       </ActButton>
       {legal.canCheck ? (
-        <ActButton tone="green" disabled={sent} busy={sent} onClick={() => act({ type: "check" })} hotkey="K">
+        <ActButton tone="primary" disabled={sent} busy={sent} onClick={guard(() => act({ type: "check" }))} hotkey="K">
           Check
         </ActButton>
       ) : (
-        <ActButton tone="green" disabled={sent} busy={sent} onClick={() => act({ type: "call" })} sub={formatChips(legal.callAmount, dc)} hotkey="C">
+        <ActButton tone="primary" disabled={sent} busy={sent} onClick={guard(() => act({ type: "call" }))} sub={formatChips(legal.callAmount, dc)} hotkey="C">
           {callAllIn ? "Call all in" : "Call"}
         </ActButton>
       )}
-      <ActButton tone="red" disabled={sent} busy={sent} onClick={() => act({ type: "fold" })} hotkey="F">
-        Fold
+      <ActButton
+        tone={foldArmed ? "foldArmed" : "fold"}
+        disabled={sent}
+        busy={sent}
+        onClick={fold}
+        onBlur={() => setFoldArmed(false)}
+        hotkey="F"
+        sub={foldArmed ? "Tap again" : undefined}
+        aria-label={foldArmed ? "Fold: you could check for free. Tap again to fold" : undefined}
+      >
+        {foldArmed ? "Fold?" : "Fold"}
       </ActButton>
     </div>
   );
@@ -162,19 +199,30 @@ function ActionRow({ view, sent, onRaise, act, full = false }: { view: TableView
 function Pill({ children }: { children: ReactNode }) {
   return (
     <div className="flex justify-center lg:justify-end">
-      <div className="flex items-center rounded-full border border-white/12 bg-chrome-2 px-4 py-2.5 text-sm text-white/85 shadow-lg" role="status">
+      <div
+        key={typeof children === "string" ? children : undefined}
+        className="fade-up flex min-h-11 items-center gap-2 rounded-full bg-graphite-850/90 px-4 py-2 text-sm text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.07),var(--shadow-2)]"
+        role="status"
+      >
         {children}
       </div>
     </div>
   );
 }
 
+/**
+ * Button tones: the safe, likely action (Check / Call) is the filled ivory
+ * one; Raise is a raised graphite key; Fold is quiet with an oxblood rule.
+ */
 const TONES = {
-  green: "bg-transparent border-act text-act-text active:bg-act active:text-act-ink",
-  red: "bg-transparent border-danger text-danger-text active:bg-danger active:text-white",
-  gold: "bg-transparent border-gold text-gold active:bg-gold active:text-ink",
-  grey: "bg-transparent border-white/25 text-white/80 active:bg-white/20",
-  greenFilled: "border-act bg-act text-act-ink active:bg-act-press",
+  primary: "border-transparent bg-ivory-100 text-on-light shadow-[inset_0_1px_0_#fff,0_1px_0_rgb(0_0_0/.4),var(--shadow-2)] hover:bg-ivory-50 active:bg-ivory-200",
+  raise: "border-white/12 bg-graphite-700 text-ivory-100 shadow-[inset_0_1px_0_rgb(255_255_255/.07),var(--shadow-2)] hover:bg-graphite-600 active:bg-graphite-800",
+  fold: "border-oxblood-600/70 bg-graphite-900 text-oxblood-400 hover:bg-oxblood-700/25 active:bg-oxblood-700/40",
+  foldArmed: "border-oxblood-400 bg-oxblood-600 text-white",
+  gold: "border-transparent bg-ivory-100 text-on-light shadow-[inset_0_1px_0_#fff,var(--shadow-2)] hover:bg-ivory-50 active:bg-ivory-200",
+  grey: "border-white/12 bg-graphite-850 text-ivory-200 hover:bg-graphite-800 active:bg-graphite-900",
+  green: "border-white/12 bg-graphite-700 text-ivory-100 shadow-[inset_0_1px_0_rgb(255_255_255/.07),var(--shadow-2)] hover:bg-graphite-600 active:bg-graphite-800",
+  greenFilled: "border-transparent bg-ivory-100 text-on-light shadow-[inset_0_1px_0_#fff,var(--shadow-2)] hover:bg-ivory-50 active:bg-ivory-200",
 };
 
 const HOTKEY_LABEL: Record<string, string> = { Escape: "Esc", Enter: "↵" };
@@ -193,16 +241,16 @@ function ActButton({
     <button
       type="button"
       aria-keyshortcuts={hotkey}
-      className={`relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-lg border-[1.5px] px-1.5 font-semibold uppercase leading-tight tracking-wide transition-colors disabled:pointer-events-none ${busy ? "disabled:opacity-60" : "disabled:opacity-30"} ${TONES[tone]} ${className}`}
+      className={`relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-[12px] border px-1.5 font-semibold leading-tight transition-[background-color,color,transform,opacity] duration-150 active:scale-[0.985] disabled:pointer-events-none ${busy ? "disabled:opacity-55" : "disabled:opacity-30"} ${TONES[tone]} ${className}`}
       {...props}
     >
       {hotkey && (
-        <kbd aria-hidden className="hotkey-hint absolute right-1.5 top-1 font-sans text-[10px] font-semibold leading-none opacity-50">
+        <kbd aria-hidden className="hotkey-hint absolute right-2 top-1.5 rounded-[3px] font-sans text-[10px] font-semibold leading-none opacity-45">
           {HOTKEY_LABEL[hotkey] ?? hotkey}
         </kbd>
       )}
-      <span className="text-base">{children}</span>
-      {sub && <span className="tabular text-[15px]">{sub}</span>}
+      <span className="text-[15px] tracking-[0.01em]">{children}</span>
+      {sub && <span className="tabular text-[14px] font-medium opacity-80">{sub}</span>}
     </button>
   );
 }
@@ -278,14 +326,14 @@ function RaisePanel({ view, onBack, onRaise }: { view: TableView; onBack: () => 
     <div className="ml-auto flex w-full max-w-[35rem] gap-3" role="group" aria-label="Raise">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <label className="flex flex-col gap-1">
-          <span className="text-[13px] text-white/55">Your bet</span>
-          <span className={`relative flex h-14 items-center rounded-lg border bg-chrome px-3 ${error ? "border-danger" : "border-white/12"}`}>
+          <span className="text-[12px] font-medium uppercase tracking-[0.12em] text-ivory-500">Your bet</span>
+          <span className={`relative flex h-14 items-center rounded-[12px] border bg-graphite-900 px-3 shadow-[inset_0_2px_4px_rgb(0_0_0/.35)] focus-within:border-ivory-200/60 ${error ? "border-oxblood-400" : "border-white/10"}`}>
             <input
               inputMode={dc ? "decimal" : "numeric"}
               autoComplete="off"
               aria-label="Bet amount"
               aria-invalid={!!error}
-              className="tabular w-full min-w-0 bg-transparent pr-12 text-[34px] font-bold leading-none text-white outline-none"
+              className="font-display tabular w-full min-w-0 bg-transparent pr-14 text-[32px] font-medium leading-none text-ivory-50 outline-none"
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
@@ -295,7 +343,7 @@ function RaisePanel({ view, onBack, onRaise }: { view: TableView; onBack: () => 
               }}
               onBlur={() => !typedBad && choose(amount)}
             />
-            <span className="absolute right-1.5 top-1.5 rounded bg-gold px-1.5 py-0.5 text-[11px] font-bold leading-none text-ink">
+            <span className="tabular absolute right-2 top-1/2 -translate-y-1/2 rounded-[4px] bg-graphite-700 px-1.5 py-1 text-[11px] font-semibold leading-none text-ivory-200">
               {inBigBlinds(amount, settings.bigBlind)}
             </span>
           </span>
@@ -311,8 +359,9 @@ function RaisePanel({ view, onBack, onRaise }: { view: TableView; onBack: () => 
               key={p.label}
               type="button"
               onClick={() => choose(p.to)}
-              className={`min-h-11 rounded-md border px-0.5 text-[11px] font-semibold uppercase leading-tight tracking-wide ${
-                amount === p.to ? "border-gold bg-gold/15 text-gold" : "border-white/15 bg-chrome-2 text-white/85"
+              aria-pressed={amount === p.to}
+              className={`min-h-11 rounded-[8px] border px-0.5 text-[12px] font-semibold leading-tight transition-colors ${
+                amount === p.to ? "border-ivory-100 bg-ivory-100 text-on-light" : "border-white/10 bg-graphite-850 text-ivory-200 hover:bg-graphite-800"
               }`}
             >
               {p.label}
@@ -326,6 +375,7 @@ function RaisePanel({ view, onBack, onRaise }: { view: TableView; onBack: () => 
           <input
             type="range"
             className="bet-slider min-w-0 flex-1"
+            style={{ ["--fill" as string]: `${max > min ? ((clamp(amount) - min) / (max - min)) * 100 : 100}%` }}
             min={min}
             max={max}
             step={1}
@@ -338,7 +388,7 @@ function RaisePanel({ view, onBack, onRaise }: { view: TableView; onBack: () => 
             <Plus size={18} />
           </StepButton>
         </div>
-        <div className="tabular -mt-1 flex justify-between text-[11px] text-white/60">
+        <div className="tabular -mt-1 flex justify-between text-[11px] text-ivory-500">
           <span>Min {formatChips(min, dc)}</span>
           <span>
             {potLimit && max < allInTo ? "Pot max" : "Max"} {formatChips(max, dc)}
@@ -364,7 +414,7 @@ function StepButton({ label, onClick, disabled, children }: { label: string; onC
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-chrome-2 text-white active:bg-white/20 disabled:opacity-30"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-white/10 bg-graphite-850 text-ivory-100 transition-colors hover:bg-graphite-800 active:bg-graphite-700 disabled:opacity-30"
     >
       {children}
     </button>

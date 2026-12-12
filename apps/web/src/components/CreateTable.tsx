@@ -62,9 +62,9 @@ export function CreateTable() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <fieldset>
-        <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Quick start</legend>
+        <legend className="mb-2.5 text-[13px] font-medium text-ivory-400">Start from</legend>
         <div className="flex flex-wrap gap-2">
           {presets.map((p) => (
             <PresetChip
@@ -86,12 +86,12 @@ export function CreateTable() {
             type="button"
             aria-pressed={picked.id === CUSTOM}
             onClick={() => setPicked((x) => ({ id: CUSTOM, base: x.base }))}
-            className={`min-h-11 rounded-full border px-4 text-sm ${picked.id === CUSTOM ? "border-gold bg-gold/15 font-semibold" : "border-line bg-ink"}`}
+            className={`min-h-11 rounded-full px-4 text-sm transition-colors ${picked.id === CUSTOM ? "bg-ivory-100 font-semibold text-on-light" : "text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.1)] hover:bg-white/[.05]"}`}
           >
             Custom
           </button>
         </div>
-        <p className="mt-1.5 text-xs text-muted">{picked.id === CUSTOM ? "Every setting, starting from " + base.name + "." : base.detail}</p>
+        <p className="mt-2 text-[12.5px] text-ivory-500">{picked.id === CUSTOM ? "Every setting, starting from " + base.name + "." : base.detail}</p>
       </fieldset>
 
       <SettingsForm
@@ -104,7 +104,11 @@ export function CreateTable() {
         busy={busy}
         extraActions={(settings, invalid) => <SavePreset settings={settings} disabled={invalid} />}
         footer={
-          error && <p className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger-text">{error}</p>
+          error && (
+            <p className="rounded-[12px] bg-oxblood-700/20 px-3.5 py-2.5 text-sm text-oxblood-300 shadow-[inset_0_0_0_1px_rgb(224_113_107/.35)]" role="alert">
+              {error}. Check your connection and try again.
+            </p>
+          )
         }
       />
     </div>
@@ -116,7 +120,9 @@ const notifyPresets = () => window.dispatchEvent(new Event(PRESETS_CHANGED));
 
 function PresetChip({ preset, active, onPick, onDelete }: { preset: TablePreset; active: boolean; onPick: () => void; onDelete?: () => void }) {
   return (
-    <span className={`flex items-center rounded-full border ${active ? "border-gold bg-gold/15" : "border-line bg-ink"}`}>
+    <span
+      className={`flex items-center rounded-full transition-colors ${active ? "bg-ivory-100 text-on-light" : "text-ivory-200 shadow-[inset_0_0_0_1px_rgb(255_255_255/.1)] hover:bg-white/[.05]"}`}
+    >
       <button type="button" aria-pressed={active} onClick={onPick} className={`min-h-11 px-4 text-sm ${active ? "font-semibold" : ""}`}>
         {preset.name}
       </button>
@@ -125,7 +131,7 @@ function PresetChip({ preset, active, onPick, onDelete }: { preset: TablePreset;
           type="button"
           onClick={onDelete}
           aria-label={`Delete preset ${preset.name}`}
-          className="-ml-2 flex h-11 w-9 items-center justify-center text-muted hover:text-text"
+          className={`-ml-2 flex h-11 w-9 items-center justify-center ${active ? "text-graphite-500 hover:text-on-light" : "text-ivory-500 hover:text-ivory-100"}`}
         >
           ✕
         </button>
@@ -149,11 +155,11 @@ function SavePreset({ settings, disabled }: { settings: TableSettings; disabled:
             setEditing(true);
             setDone(null);
           }}
-          className="min-h-11 px-2 text-gold underline-offset-2 hover:underline disabled:opacity-40"
+          className="min-h-11 px-2 text-ivory-400 underline decoration-white/20 underline-offset-[3px] transition-colors hover:text-ivory-100 hover:decoration-ivory-200 disabled:opacity-40"
         >
           Save these settings as a preset
         </button>
-        {done && <span className="text-muted" role="status">Saved “{done}”</span>}
+        {done && <span className="text-sage-300" role="status">Saved “{done}”</span>}
       </div>
     );
   }
@@ -200,25 +206,37 @@ export function JoinTable() {
   const parts = text.trim().split("/").filter(Boolean);
   const id = parts[parts.length - 1] ?? "";
   const valid = TABLE_ID.test(id);
+  const typed = text.trim() !== "";
   return (
+    <div className="flex flex-col gap-1.5">
     <form
       className="flex gap-2"
+      aria-label="Join a table"
       onSubmit={(e) => {
         e.preventDefault();
         if (valid) router.push(`/t/${id}`);
       }}
     >
       <input
-        className={inputClass}
-        placeholder="Table link or code"
+        className={`${inputClass} min-h-12`}
+        placeholder="Paste a table link or code"
         value={text}
+        autoCapitalize="none"
+        autoComplete="off"
+        spellCheck={false}
         onChange={(e) => setText(e.target.value)}
         aria-label="Table link or code"
+        aria-invalid={text.trim() !== "" && !valid}
+        aria-describedby="join-hint"
       />
-      <Button type="submit" disabled={!valid}>
+      <Button type="submit" variant={valid ? "primary" : "secondary"} className="min-h-12 px-5" disabled={!valid}>
         Join
       </Button>
     </form>
+      <p id="join-hint" className={`text-[12.5px] ${typed && !valid ? "text-oxblood-400" : "text-ivory-500"}`}>
+        {typed && !valid ? "That doesn't look like a table link. Codes are 10 letters and digits." : "The link your host sent, or just its 10-character code."}
+      </p>
+    </div>
   );
 }
 

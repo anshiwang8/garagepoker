@@ -13,7 +13,7 @@ export function OwnerMenu({ view, send, onClose, tab: initialTab }: { view: Tabl
   const [tab, setTab] = useState<OwnerTab>(initialTab);
   return (
     <Modal title="Owner menu" onClose={onClose} wide>
-      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-ink p-1" role="tablist">
+      <div className="mb-4 grid grid-cols-2 gap-1 rounded-[12px] bg-ink p-1" role="tablist">
         {(["settings", "players"] as const).map((t) => (
           <button
             key={t}
@@ -38,7 +38,7 @@ function SettingsTab({ view, send }: { view: TableView; send: Send }) {
   return (
     <div className="flex flex-col gap-3">
       {view.pendingSettings && (
-        <p className="rounded-lg border border-gold/40 bg-gold/10 px-3 py-2 text-sm">New settings are saved and apply from the next hand.</p>
+        <p className="rounded-[12px] bg-brass/10 px-3.5 py-2.5 text-sm text-brass-soft shadow-[inset_0_0_0_1px_rgb(201_171_108/.35)]">New settings are saved and apply from the next hand.</p>
       )}
       <SettingsForm
         key={view.pendingSettings ? "pending" : "current"}
@@ -67,7 +67,7 @@ function PlayersTab({ view, send }: { view: TableView; send: Send }) {
         </>
       )}
       {(view.blocked?.length ?? 0) > 0 && (
-        <div className="rounded-xl border border-line bg-ink p-3">
+        <div className="rounded-[12px] bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] p-3">
           <h3 className="mb-1 text-sm font-semibold">Blocked</h3>
           <p className="mb-2 text-xs text-muted">They can&apos;t ask for a seat, chat or watch. (Someone determined can still come back from another browser.)</p>
           <ul className="flex flex-col gap-1.5">
@@ -92,7 +92,7 @@ function JoinCodeSetting({ view, send }: { view: TableView; send: Send }) {
   const [code, setCode] = useState(view.joinCode ?? "");
   const valid = /^[A-Za-z0-9]{4,12}$/.test(code.trim());
   return (
-    <div className="rounded-xl border border-line bg-ink p-3">
+    <div className="rounded-[12px] bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] p-3">
       <h3 className="text-sm font-semibold">Join code</h3>
       <p className="mb-2 text-xs text-muted">
         {view.joinCode
@@ -137,13 +137,13 @@ function PlayerRow({ seat, view, send }: { seat: SeatView; view: TableView; send
   const adjust = (op: "add" | "remove" | "set") => amount !== null && send({ type: "adjustStack", playerId: seat.playerId, op, amount });
 
   return (
-    <div className="rounded-xl border border-line bg-ink p-3">
+    <div className="rounded-[12px] bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] p-3">
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <span className="truncate font-semibold">
           {seat.isOwner && "★ "}
           {seat.nickname} <span className="text-xs font-normal text-muted">seat {seat.seat}</span>
         </span>
-        <span className="tabular font-bold text-gold">{formatChips(seat.stack, dc)}</span>
+        <span className="tabular font-bold text-brass-soft">{formatChips(seat.stack, dc)}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <ChipInput

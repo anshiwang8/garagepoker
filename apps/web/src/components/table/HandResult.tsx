@@ -61,7 +61,7 @@ export function HandResult({ view, send, seenCommitment }: { view: TableView; se
           <button
             type="button"
             onClick={() => send({ type: "rabbitHunt", hand: last.number })}
-            className="rounded-md border border-line px-2 py-0.5 normal-case tracking-normal text-text hover:bg-panel-2"
+            className="rounded-md border border-white/[.07] px-2 py-0.5 normal-case tracking-normal text-text hover:bg-white/[.05]"
           >
             Rabbit hunt
           </button>
@@ -79,7 +79,7 @@ export function HandResult({ view, send, seenCommitment }: { view: TableView; se
               const lowOnBoard = pot.slices.some((s) => s.run === slice.run && s.board === slice.board && s.half === "low");
               const title = slice.board === null ? "" : sliceName(slice, last, lowOnBoard);
               return (
-                <li key={j} className="flex flex-wrap items-baseline gap-x-2 border-b border-line/40 py-1 last:border-0">
+                <li key={j} className="flex flex-wrap items-baseline gap-x-2 border-b border-white/[.07]/40 py-1 last:border-0">
                   {title && <span className="w-full text-xs text-muted sm:w-32">{title}</span>}
                   <span className="flex-1">
                     {slice.winners.map((w, k) => {
@@ -88,7 +88,7 @@ export function HandResult({ view, send, seenCommitment }: { view: TableView; se
                         <span key={w.seat}>
                           {k > 0 && ", "}
                           <span className="font-semibold">{name(w.seat)}</span>{" "}
-                          <span className="tabular text-gold">{formatChips(w.amount, dc)}</span>
+                          <span className="tabular text-brass-soft">{formatChips(w.amount, dc)}</span>
                           {hand && <span className="text-muted"> · {hand}</span>}
                         </span>
                       );

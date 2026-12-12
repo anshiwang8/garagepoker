@@ -6,10 +6,10 @@ import { chipsToInput, parseChips } from "@/lib/chips";
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-gold text-ink hover:bg-gold/90 font-semibold",
-  secondary: "bg-panel-2 text-text border border-line hover:bg-line",
-  danger: "bg-danger/90 text-white hover:bg-danger font-semibold",
-  ghost: "text-muted hover:text-text hover:bg-panel-2",
+  primary: "bg-ivory-100 text-on-light font-semibold shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(0_0_0/.4)] hover:bg-ivory-50 active:bg-ivory-200",
+  secondary: "bg-graphite-800 text-ivory-100 font-medium shadow-[inset_0_0_0_1px_rgb(255_255_255/.08),inset_0_1px_0_rgb(255_255_255/.04)] hover:bg-graphite-700",
+  danger: "bg-oxblood-600 text-white font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/.12)] hover:bg-oxblood-600/90",
+  ghost: "text-ivory-400 hover:text-ivory-100 hover:bg-white/[.05]",
 };
 
 export function Button({
@@ -20,7 +20,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm transition-colors disabled:opacity-40 disabled:pointer-events-none ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-3.5 py-2 text-sm transition-[background-color,color,transform] duration-150 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );
@@ -88,7 +88,7 @@ export function Modal({
   }, [title]);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/60" onClick={onClose}>
+    <div className="scrim-in fixed inset-0 z-40 flex items-end justify-center bg-black/65 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={onClose}>
       <div
         ref={panel}
         role="dialog"
@@ -96,22 +96,29 @@ export function Modal({
         aria-label={title}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-md"} max-h-sheet overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-panel border border-line shadow-2xl safe-bottom outline-none`}
+        className={`sheet-in scroll-quiet w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-md"} max-h-sheet overflow-y-auto overscroll-contain rounded-t-[20px] bg-graphite-850 shadow-[inset_0_1px_0_rgb(255_255_255/.06),0_0_0_1px_rgb(255_255_255/.06),var(--shadow-3)] safe-bottom outline-none sm:rounded-[20px]`}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line bg-panel py-1.5 pl-4 pr-1.5">
-          <h2 className="text-base font-semibold">{title}</h2>
+        <div className="sticky top-0 z-10 flex flex-col bg-graphite-850/95 backdrop-blur">
+          {/* A grabber, so phones read it as a sheet. */}
+          <span aria-hidden className="mx-auto mt-2 h-1 w-9 rounded-full bg-white/15 sm:hidden" />
+          <div className="flex items-center justify-between gap-2 py-1.5 pl-5 pr-2">
+          <h2 className="font-display text-[19px] font-medium tracking-[-0.01em] text-ivory-50">{title}</h2>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-panel-2 hover:text-text"
+              className="flex h-11 w-11 items-center justify-center rounded-[10px] text-ivory-500 transition-colors hover:bg-white/[.06] hover:text-ivory-100"
               aria-label="Close"
             >
-              ✕
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+              </svg>
             </button>
           )}
+          </div>
+          <div className="mx-5 h-px bg-white/[.06]" aria-hidden />
         </div>
-        <div className="p-4">{children}</div>
+        <div className="px-5 pb-5 pt-4">{children}</div>
       </div>
     </div>
   );
@@ -120,15 +127,21 @@ export function Modal({
 export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-xs font-medium uppercase tracking-wide text-muted">{label}</span>
+      <span className="text-[13px] font-medium text-ivory-400">{label}</span>
       {children}
-      {error ? <span className="text-xs text-danger-text">{error}</span> : hint ? <span className="text-xs text-muted">{hint}</span> : null}
+      {error ? (
+        <span className="text-xs text-oxblood-400" role="alert">
+          {error}
+        </span>
+      ) : hint ? (
+        <span className="text-xs text-ivory-500">{hint}</span>
+      ) : null}
     </label>
   );
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-line bg-ink px-3 py-2 text-text outline-none focus:border-gold tabular disabled:opacity-40";
+  "w-full min-h-11 rounded-[10px] border border-white/[.08] bg-graphite-950/70 px-3 py-2 text-ivory-50 placeholder:text-ivory-600 shadow-[inset_0_1px_2px_rgb(0_0_0/.35)] outline-none transition-colors focus:border-ivory-200/60 focus-visible:outline-none tabular disabled:opacity-40";
 
 /**
  * A chip amount field. Keeps the typed text; reports cents (or null while
@@ -185,10 +198,10 @@ export function Toggle({
   const id = useId();
   const disabled = !!disabledReason;
   return (
-    <div className={`flex items-center justify-between gap-3 py-1.5 ${disabled ? "opacity-50" : ""}`} title={disabledReason}>
-      <label htmlFor={id} className="flex flex-col">
-        <span className="text-sm">{label}</span>
-        {(disabledReason ?? hint) && <span className="text-xs text-muted">{disabledReason ?? hint}</span>}
+    <div className={`flex items-center justify-between gap-4 py-2.5 ${disabled ? "opacity-50" : ""}`} title={disabledReason}>
+      <label htmlFor={id} className="flex flex-col gap-0.5">
+        <span className="text-sm text-ivory-100">{label}</span>
+        {(disabledReason ?? hint) && <span className="text-xs leading-snug text-ivory-500">{disabledReason ?? hint}</span>}
       </label>
       <button
         id={id}
@@ -197,9 +210,11 @@ export function Toggle({
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] ${checked ? "bg-gold" : "bg-line"}`}
+        className={`relative h-[26px] w-[46px] shrink-0 rounded-full transition-colors duration-200 before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] ${checked ? "bg-sage-500" : "bg-graphite-600"}`}
       >
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${checked ? "left-[22px]" : "left-0.5"}`} />
+        <span
+          className={`absolute top-[3px] h-5 w-5 rounded-full bg-ivory-50 shadow-[0_1px_3px_rgb(0_0_0/.45)] transition-[left] duration-200 ease-[var(--ease-out)] ${checked ? "left-[23px]" : "left-[3px]"}`}
+        />
       </button>
     </div>
   );
@@ -263,10 +278,11 @@ export function CopyLinkButton() {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const canShare = useSyncExternalStore(noSubscribe, canShareSnapshot, () => false);
   return (
-    <div className="mt-1 flex items-center justify-center gap-2">
+    <div className="mt-2 flex items-center justify-center gap-2">
       <Button
         variant="primary"
         className="min-h-11 px-5"
+        aria-live="polite"
         onClick={async () => {
           setState((await copyText(window.location.href)) ? "copied" : "failed");
           setTimeout(() => setState("idle"), 1_500);

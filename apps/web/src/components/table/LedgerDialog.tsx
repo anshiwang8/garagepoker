@@ -23,7 +23,7 @@ export function LedgerDialog({ view, onClose, onRecap }: { view: TableView; onCl
         <div className="-mx-4 overflow-x-auto px-4">
           <table className="w-full text-sm tabular">
             <thead>
-              <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
+              <tr className="border-b border-white/[.07] text-left text-xs uppercase tracking-wide text-muted">
                 <th className="py-2 pr-2 font-medium">Player</th>
                 <th className="py-2 px-2 text-right font-medium">Buy-in</th>
                 <th className="py-2 px-2 text-right font-medium">Buy-out</th>
@@ -33,7 +33,7 @@ export function LedgerDialog({ view, onClose, onRecap }: { view: TableView; onCl
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.playerId} className="border-b border-line/50">
+                <tr key={r.playerId} className="border-b border-white/[.07]/50">
                   <td className="max-w-[8rem] truncate py-2 pr-2">{r.nickname}</td>
                   <td className="py-2 px-2 text-right">{f(r.buyIn)}</td>
                   <td className="py-2 px-2 text-right">{f(r.buyOut)}</td>
@@ -58,7 +58,7 @@ export function LedgerDialog({ view, onClose, onRecap }: { view: TableView; onCl
           ) : (
             <ul className="flex flex-col gap-1.5">
               {view.settlement.map((p, i) => (
-                <li key={i} className="rounded-lg border border-line bg-ink px-3 py-2 text-sm">
+                <li key={i} className="rounded-lg bg-graphite-900/60 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] px-3 py-2 text-sm">
                   {paymentText(p, dc)}
                 </li>
               ))}

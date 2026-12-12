@@ -139,11 +139,11 @@ export function Felt({
 
 function Rail({ layout }: { layout: FeltLayout }) {
   const { felt, radius, z } = layout;
-  const rail = Math.max(11, 18 * z.s);
-  const trim = Math.max(2, 3.5 * z.s);
+  const rail = Math.max(10, 15 * z.s);
+  const trim = Math.max(1.5, 2 * z.s);
   const feltRadius = Math.max(0, radius - rail);
   // The betting line sits a little in from the rail.
-  const line = Math.max(12, 24 * z.s);
+  const line = Math.max(14, 28 * z.s);
   return (
     <div
       aria-hidden
@@ -208,8 +208,8 @@ function Center({
           <div className={`relative flex items-end gap-2 ${showPill ? "justify-between" : "justify-center"}`} style={{ minWidth: 140 * z.s, height: z.tagH }}>
             {bombPot ? (
               <span
-                className="rounded-full bg-alert px-2 font-bold uppercase leading-none tracking-widest text-white"
-                style={{ fontSize: 10 * z.s, paddingBlock: 3 * z.s }}
+                className="settle-in rounded-full bg-oxblood-600 px-2 font-semibold uppercase leading-none tracking-[0.14em] text-white shadow-[0_0_0_1px_rgb(255_255_255/.12)]"
+                style={{ fontSize: 10 * z.s, paddingBlock: 3.5 * z.s }}
               >
                 Bomb pot
               </span>
@@ -217,8 +217,8 @@ function Center({
               <span />
             ) : null}
             {hand && bets > 0 && (
-              <span className="tabular whitespace-nowrap text-felt-text" style={{ fontSize: 11 * z.s }}>
-                total {formatChips(hand.pot, dc)}
+              <span className="tabular whitespace-nowrap font-medium text-felt-text/80" style={{ fontSize: 11.5 * z.s }}>
+                Total {formatChips(hand.pot, dc)}
               </span>
             )}
           </div>
@@ -228,20 +228,27 @@ function Center({
         <div style={line(center.pillTop, z.pillH)} className="flex justify-center">
           <div
             data-box="pot"
-            className="tabular flex items-center rounded-full border border-pot-line bg-pot font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.08)]"
-            style={{ height: z.pillH, fontSize: z.pillFont, paddingInline: 22 * z.s, minWidth: 110 * z.s, justifyContent: "center" }}
+            role="status"
+            aria-label={`Pot ${formatChips(pot, dc)}`}
+            className="tabular flex items-center rounded-full border border-pot-line bg-pot text-ivory-50 shadow-[inset_0_1px_0_rgb(255_255_255/.06),0_8px_20px_-8px_rgb(0_0_0/.6)] backdrop-blur-[2px]"
+            style={{ height: z.pillH, paddingInline: 20 * z.s, minWidth: 110 * z.s, justifyContent: "center", gap: 10 * z.s }}
           >
-            {formatChips(pot, dc)}
+            <span aria-hidden className="font-semibold uppercase tracking-[0.16em] text-felt-muted" style={{ fontSize: 10.5 * z.s }}>
+              Pot
+            </span>
+            <span key={pot} className="font-display settle-in font-medium" style={{ fontSize: z.pillFont * 0.92, lineHeight: 1, fontVariationSettings: '"opsz" 48' }}>
+              {formatChips(pot, dc)}
+            </span>
           </div>
         </div>
       )}
       {result && (
         <div style={line(center.resultTop, z.resultH)} className="flex justify-center px-3">
-          <div className="flex min-w-0 max-w-full items-center gap-1.5 text-paper" style={{ fontSize: 11.5 * z.s }}>
+          <div className="fade-up flex min-w-0 max-w-full items-center gap-2 text-ivory-100" style={{ fontSize: 12 * z.s }}>
             <span className="truncate" data-box="result">
               {resultSummary(view, result)}
             </span>
-            <button type="button" onClick={onDetails} className="shrink-0 font-semibold text-gold underline-offset-2 hover:underline relative before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']">
+            <button type="button" onClick={onDetails} className="relative shrink-0 font-semibold text-brass-soft underline decoration-brass-soft/40 underline-offset-[3px] hover:decoration-brass-soft before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']">
               Details
             </button>
           </div>
@@ -280,7 +287,7 @@ function Center({
             aria-label={label || "Board"}
           >
             {z.boardLabelW > 0 && (
-              <span className="shrink-0 text-center font-bold leading-none text-white/70" style={{ width: z.boardLabelW, fontSize: (label.length > 2 ? 8 : 10) * z.s }}>
+              <span className="shrink-0 text-center font-semibold leading-none tracking-[0.06em] text-felt-muted" style={{ width: z.boardLabelW, fontSize: (label.length > 2 ? 8 : 10) * z.s }}>
                 {label}
               </span>
             )}
@@ -299,7 +306,7 @@ function Center({
                     <button
                       type="button"
                       onClick={onRabbit}
-                      className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center gap-1.5 bg-black/70 font-bold uppercase tracking-widest text-white hover:bg-black/80"
+                      className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center gap-1.5 bg-graphite-950/80 font-semibold uppercase tracking-[0.14em] text-ivory-100 backdrop-blur-[1px] transition-colors hover:bg-graphite-950/90"
                       style={{ height: Math.max(28, z.boardCardH * 0.34), fontSize: 12 * z.s }}
                       aria-label="Rabbit hunt: reveal the rest of the board"
                     >
@@ -317,20 +324,24 @@ function Center({
       {/* Table info, or the table's state when nothing's running. */}
       <div className="absolute inset-x-0 flex flex-col items-center px-4 text-center" style={{ top: center.infoTop }} data-box="info">
         {info.owner && (
-          <div className="font-semibold uppercase tracking-[0.12em] text-felt-muted/80" style={{ fontSize: 11 * z.s, lineHeight: 1.3 }}>
-            Owner: {info.owner}
+          <div className="font-medium uppercase tracking-[0.16em] text-felt-muted/75" style={{ fontSize: 10.5 * z.s, lineHeight: 1.4 }}>
+            Hosted by {info.owner}
           </div>
         )}
-        <div className="font-medium text-white/85" style={{ fontSize: 14 * z.s, lineHeight: 1.4 }}>
+        <div className="font-medium text-felt-text" style={{ fontSize: 14 * z.s, lineHeight: 1.45 }}>
           {info.state ?? (
             <>
-              {VARIANT_SHORT[settings.variant]} ~ {formatChips(settings.smallBlind, dc)} / {formatChips(settings.bigBlind, dc)}
-              {settings.ante > 0 && <span className="text-white/60"> · ante {formatChips(settings.ante, dc)}</span>}
+              {VARIANT_SHORT[settings.variant]}
+              <span className="tabular text-felt-muted">
+                {"  "}
+                {formatChips(settings.smallBlind, dc)} / {formatChips(settings.bigBlind, dc)}
+              </span>
+              {settings.ante > 0 && <span className="tabular text-felt-muted"> · ante {formatChips(settings.ante, dc)}</span>}
             </>
           )}
         </div>
         {view.pendingSettings && (
-          <div className="font-semibold text-gold" style={{ fontSize: 11 * z.s, lineHeight: 1.4 }}>
+          <div className="font-medium text-brass-soft" style={{ fontSize: 11.5 * z.s, lineHeight: 1.5 }}>
             Changes apply next hand
           </div>
         )}
@@ -409,7 +420,7 @@ function GridBoards({
         return (
           <div key={`${run}-${board}`} data-box="board" className="flex flex-col items-center" aria-label={label || "Board"}>
             {z.gridLabelH > 0 && (
-              <span className="text-center font-bold leading-none text-white/70" style={{ height: z.gridLabelH, fontSize: 10 * z.s }}>
+              <span className="text-center font-semibold leading-none tracking-[0.06em] text-felt-muted" style={{ height: z.gridLabelH, fontSize: 10 * z.s }}>
                 {label}
               </span>
             )}
@@ -419,7 +430,7 @@ function GridBoards({
                 <button
                   type="button"
                   onClick={onRabbit}
-                  className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center gap-1.5 bg-black/70 font-bold uppercase tracking-widest text-white hover:bg-black/80"
+                  className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center gap-1.5 bg-graphite-950/80 font-semibold uppercase tracking-[0.14em] text-ivory-100 backdrop-blur-[1px] transition-colors hover:bg-graphite-950/90"
                   style={{ height: Math.max(28, z.boardCardH * 0.5), fontSize: 12 * z.s }}
                   aria-label="Rabbit hunt: reveal the rest of the board"
                 >
@@ -476,7 +487,7 @@ function GridSquares({
               style={{
                 ...(isNew && { animationDelay: `${(i - from) * 130}ms` }),
                 ...(lit && !inLine && { opacity: 0.45 }),
-                ...(inLine && { borderRadius: r, boxShadow: `0 0 0 ${Math.max(2, 2.5 * z.s)}px var(--color-gold)` }),
+                ...(inLine && { borderRadius: r, boxShadow: `0 0 0 ${Math.max(2, 2.5 * z.s)}px var(--color-brass-soft)` }),
               }}
             >
               <PlayingCard card={card} w={w} h={h} />
@@ -486,7 +497,7 @@ function GridSquares({
         const rabbit = hunted[i - cards.length];
         if (rabbit) return <PlayingCard key={square} card={rabbit} w={w} h={h} dim />;
         if (backs) return <CardBack key={square} w={w} h={h} />;
-        return <div key={square} aria-hidden className="border border-dashed border-white/15" style={{ width: w, height: h, borderRadius: r }} />;
+        return <div key={square} aria-hidden className="border border-dashed border-ivory-100/15" style={{ width: w, height: h, borderRadius: r }} />;
       })}
     </div>
   );
